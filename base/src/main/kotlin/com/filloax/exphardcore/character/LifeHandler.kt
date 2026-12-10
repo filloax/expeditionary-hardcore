@@ -203,6 +203,10 @@ object LifeHandler {
             DataComponents.WRITTEN_BOOK_CONTENT,
             WrittenBookContent(Filterable.passThrough(SignedExpeditionersLogbookItem.LOST_LOGBOOK_TITLE), authorName, 0, pages, true)
         )
+        signed.set(
+            DataComponents.CUSTOM_NAME,
+            Component.translatable(SignedExpeditionersLogbookItem.LOST_LOGBOOK_NAME_KEY).withStyle { it.withItalic(false) }
+        )
 
         // TODO: make language server-side
         ApibalegoInfoSender.onSignBook(this, player, pageStrings, SignedExpeditionersLogbookItem.LOST_LOGBOOK_TITLE)

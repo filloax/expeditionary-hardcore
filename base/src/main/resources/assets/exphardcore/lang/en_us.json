@@ -7,6 +7,7 @@
   "item.exphardcore.expeditioner_logbook": "Expeditioner's Logbook",
   "item.exphardcore.expeditioner_logbook.desc": "Belongs to %s",
   "item.exphardcore.signed_expeditioner_logbook": "Expeditioner's Logbook (Finished)",
+  "item.exphardcore.signed_expeditioner_logbook.lost": "Lost Logbook",
 
   "exphardcore.deathScreen.respawn": "New character",
   "exphardcore.deathScreen.lifeDuration.days": "Survived %s days",
@@ -111,6 +112,8 @@
   "yacl3.config.exphardcore:config.resetEnderChest.desc": "Reset Ender Chest for player on death",
   "yacl3.config.exphardcore:config.dropItemsOnDeath": "Drop items on death",
   "yacl3.config.exphardcore:config.dropItemsOnDeath.desc": "Drop player items on death as normal (false=delete everything except book)",
+  "yacl3.config.exphardcore:config.setDayOnRespawn": "Set day on respawn",
+  "yacl3.config.exphardcore:config.setDayOnRespawn.desc": "Set time to day on respawn with new character (only SSP/if only player in server)",
   "yacl3.config.exphardcore:config.enableCustomHeartsIcon": "Enable custom hearts icon",
   "yacl3.config.exphardcore:config.enableCustomHeartsIcon.desc": "Use a custom hearts icon (needs resource pack, not provided currently)",
   "yacl3.config.exphardcore:config.replaceDeathScreenRespawnText": "Replace death respawn text",

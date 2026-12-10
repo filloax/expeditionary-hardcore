@@ -7,6 +7,7 @@
   "item.exphardcore.expeditioner_logbook": "Diario Personale della Spedizione",
   "item.exphardcore.expeditioner_logbook.desc": "Appartiene a %s",
   "item.exphardcore.signed_expeditioner_logbook": "Diario Personale della Spedizione (Completo)",
+  "item.exphardcore.signed_expeditioner_logbook.lost": "Diario Smarrito",
 
   "exphardcore.deathScreen.respawn": "Nuovo personaggio",
   "exphardcore.deathScreen.lifeDuration.days": "Sopravvissuto per %s giorni",
@@ -111,6 +112,8 @@
   "yacl3.config.exphardcore:config.resetEnderChest.desc": "Resetta Ender Chest per un giocatore alla morte",
   "yacl3.config.exphardcore:config.dropItemsOnDeath": "Drop oggetti alla morte",
   "yacl3.config.exphardcore:config.dropItemsOnDeath.desc": "Drop di tutti li oggetti del giocatore come al solito (false=elimina tutto a parte diario)",
+  "yacl3.config.exphardcore:config.setDayOnRespawn": "Imposta giorno al respawn",
+  "yacl3.config.exphardcore:config.setDayOnRespawn.desc": "Imposta giorno al respawn con nuovo personaggio (solo SSP / se unico nel server)",
   "yacl3.config.exphardcore:config.enableCustomHeartsIcon": "Abilita icona cuori personalizzata",
   "yacl3.config.exphardcore:config.enableCustomHeartsIcon.desc": "Usa un icona cuori diversa (richiede resource pack, non fornito al momento)",
   "yacl3.config.exphardcore:config.replaceDeathScreenRespawnText": "Sostituisci testo respawn",
