@@ -22,6 +22,8 @@ object ExpeditionaryHardcoreConfigHandler {
         private set
 
     fun initConfig() {
+        val migrated = ConfigMigrations.migrateAll(YACLPlatform.getConfigDir())
+
         ExpeditionaryHardcoreConfig.setSource { mainHandler.instance() }
         mainHandler.load()
 
@@ -30,6 +32,9 @@ object ExpeditionaryHardcoreConfigHandler {
             cydoniaHandler.load()
         }
         initialized = true
+
+        // rewrite migrated file in YACL format (add comments etc)
+        if (migrated) saveConfig()
     }
 
     fun saveConfig() {

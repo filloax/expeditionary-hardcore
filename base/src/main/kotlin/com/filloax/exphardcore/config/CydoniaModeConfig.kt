@@ -6,6 +6,9 @@ import dev.isxander.yacl3.config.v2.api.autogen.StringField
 import dev.isxander.yacl3.config.v2.api.autogen.TickBox
 
 class CydoniaModeConfig {
+    @SerialEntry(comment = "Config format version, do not change")
+    var configVersion = CONFIG_VERSION
+
     @SerialEntry
     @AutoGen(category = CYDONIA)
     @TickBox
@@ -18,6 +21,7 @@ class CydoniaModeConfig {
     var mainPlayer = ""
 
     companion object {
+        const val CONFIG_VERSION = 1
         private const val CYDONIA = "cydonia"
         private val defaults = CydoniaModeConfig()
 

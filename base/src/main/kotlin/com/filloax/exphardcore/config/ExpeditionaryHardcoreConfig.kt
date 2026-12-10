@@ -9,6 +9,8 @@ import dev.isxander.yacl3.config.v2.api.autogen.TickBox
 
 class ExpeditionaryHardcoreConfig {
     //#region Main
+    @SerialEntry(comment = "Config format version, do not change")
+    var configVersion = CONFIG_VERSION
 
     @SerialEntry(comment = "Allow players to change their character name after creation")
     @AutoGen(category = MAIN)
@@ -112,6 +114,8 @@ class ExpeditionaryHardcoreConfig {
     //#endregion
 
     companion object {
+        // Bump when changing the file layout (shouldn't happen unless we change config library again)
+        const val CONFIG_VERSION = 1
         private const val MAIN = "main"
         private const val RESPAWN = "respawn"
         private const val MULTIPLAYER = "multiplayer"
