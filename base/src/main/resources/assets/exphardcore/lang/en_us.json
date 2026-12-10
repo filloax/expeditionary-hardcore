@@ -9,6 +9,8 @@
   "item.exphardcore.signed_expeditioner_logbook": "Expeditioner's Logbook (Finished)",
 
   "exphardcore.deathScreen.respawn": "New character",
+  "exphardcore.deathScreen.lifeDuration.days": "Survived %s days",
+  "exphardcore.deathScreen.lifeDuration.hours": "Survived %s hours",
 
   "exphardcore.commands.exphardcore.info_no_life": "No Expeditionary Hardcore character found.",
   "exphardcore.commands.exphardcore.info_name": "Current name: §l%s§r.",
@@ -113,6 +115,8 @@
   "yacl3.config.exphardcore:config.enableCustomHeartsIcon.desc": "Use a custom hearts icon (needs resource pack, not provided currently)",
   "yacl3.config.exphardcore:config.replaceDeathScreenRespawnText": "Replace death respawn text",
   "yacl3.config.exphardcore:config.replaceDeathScreenRespawnText.desc": "Replace respawn text in death screen in Expedition mode",
+  "yacl3.config.exphardcore:config.statsOnDeathScreen": "Show life stats on death screen",
+  "yacl3.config.exphardcore:config.statsOnDeathScreen.desc": "Shows character's life stats on death screen",
   "yacl3.config.exphardcore:config.respawnDistantHorizonsDisableSeconds": "Distant Horizons disable time on respawn (seconds)",
   "yacl3.config.exphardcore:config.respawnDistantHorizonsDisableSeconds.desc": "If Distant Horizons is loaded: seconds it gets disabled after respawning elsewhere. 0 disables this. Used to avoid respawning in a LoD",
   "yacl3.config.enum.RespawnCenter.world_origin": "World origin",

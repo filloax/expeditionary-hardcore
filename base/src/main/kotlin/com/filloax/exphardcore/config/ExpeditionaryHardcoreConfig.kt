@@ -42,6 +42,11 @@ class ExpeditionaryHardcoreConfig {
     @TickBox
     var dropItemsOnDeath = true
 
+    @SerialEntry(comment = "Shows character's life stats on death screen")
+    @AutoGen(category = MAIN)
+    @TickBox
+    var statsOnDeathScreen = true
+
     @SerialEntry(comment = "Use a custom hearts icon (needs resource pack, not provided currently)")
     @AutoGen(category = MAIN)
     @TickBox

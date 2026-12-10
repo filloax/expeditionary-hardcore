@@ -9,6 +9,8 @@
   "item.exphardcore.signed_expeditioner_logbook": "Diario Personale della Spedizione (Completo)",
 
   "exphardcore.deathScreen.respawn": "Nuovo personaggio",
+  "exphardcore.deathScreen.lifeDuration.days": "Sopravvissuto per %s giorni",
+  "exphardcore.deathScreen.lifeDuration.hours": "Sopravvissuto per %s ore",
 
   "exphardcore.commands.exphardcore.info_no_life": "Nessun personaggio di Expeditionary Hardcore trovato.",
   "exphardcore.commands.exphardcore.info_name": "Nome attuale: §l%s§r.",
@@ -113,6 +115,8 @@
   "yacl3.config.exphardcore:config.enableCustomHeartsIcon.desc": "Usa un icona cuori diversa (richiede resource pack, non fornito al momento)",
   "yacl3.config.exphardcore:config.replaceDeathScreenRespawnText": "Sostituisci testo respawn",
   "yacl3.config.exphardcore:config.replaceDeathScreenRespawnText.desc": "Sostituisci testo respawn nella schermata di morte in modalità Spedizione",
+  "yacl3.config.exphardcore:config.statsOnDeathScreen": "Mostra stat su schermata morte",
+  "yacl3.config.exphardcore:config.statsOnDeathScreen.desc": "Mostra statistiche sul personaggio nella schermata di morte",
   "yacl3.config.exphardcore:config.respawnDistantHorizonsDisableSeconds": "Durata disattivazione Distant Horizons al respawn (secondi)",
   "yacl3.config.exphardcore:config.respawnDistantHorizonsDisableSeconds.desc": "Con Distant Horizons: secondi per cui viene disattivato dopo un respawn. 0 disattiva questa funzione. Per non respawnare in un LoD",
   "yacl3.config.enum.RespawnCenter.world_origin": "Origine del mondo",
