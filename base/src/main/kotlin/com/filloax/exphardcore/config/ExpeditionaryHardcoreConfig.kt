@@ -37,6 +37,11 @@ class ExpeditionaryHardcoreConfig {
     @TickBox
     var resetEnderChest = true
 
+    @SerialEntry(comment = "Drop player items on death as normal (false=delete everything except book)")
+    @AutoGen(category = MAIN)
+    @TickBox
+    var dropItemsOnDeath = true
+
     @SerialEntry(comment = "Use a custom hearts icon (needs resource pack, not provided currently)")
     @AutoGen(category = MAIN)
     @TickBox

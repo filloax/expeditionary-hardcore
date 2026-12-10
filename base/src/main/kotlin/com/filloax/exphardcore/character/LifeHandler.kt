@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.network.Filterable
+import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.WrittenBookContent
 import java.util.*
@@ -87,6 +88,7 @@ object LifeHandler {
     @JvmStatic
     fun onPlayerDeath(player: ServerPlayer) {
         recordDeathPoint(player)
+        clearItemsBeforeDeathDrop(player)
         signLogbookOnDeath(player)
     }
 
@@ -109,6 +111,21 @@ object LifeHandler {
             val stack = inventory.getItem(slot)
             if (stack.item is ExpeditionersLogbookItem) {
                 inventory.setItem(slot, stack.signAsLostLogbook(player))
+            }
+        }
+    }
+
+    private fun clearItemsBeforeDeathDrop(player: ServerPlayer) {
+        if (exphardcoreConfig.dropItemsOnDeath) return
+
+        val inventory = player.inventory
+        for (slot in 0 until inventory.containerSize) {
+            val stack = inventory.getItem(slot)
+            if (
+                !stack.`is`(ExpeditionaryHardcoreItems.EXPEDITIONERS_LOGBOOK)
+                && !stack.`is`(ExpeditionaryHardcoreItems.SIGNED_EXPEDITIONERS_LOGBOOK)
+            ) {
+                inventory.removeItemNoUpdate(slot)
             }
         }
     }

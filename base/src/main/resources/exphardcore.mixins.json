@@ -13,7 +13,7 @@
     "LevelSummaryMixin",
     "LivingEntityFallDamageMixin",
     "OnEditBookMixin",
-    "PlayerDeathSignLogbookMixin",
+    "PlayerDeathMixin",
     "PlayerDisplayNameMixin",
     "PlayerDropItemMixin",
     "PlayerFoodExhaustionMixin",

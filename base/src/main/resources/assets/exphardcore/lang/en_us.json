@@ -107,6 +107,8 @@
   "yacl3.config.exphardcore:config.enableLifeQuirks.desc": "Give each new character a random minor quirk",
   "yacl3.config.exphardcore:config.resetEnderChest": "Reset Ender Chest",
   "yacl3.config.exphardcore:config.resetEnderChest.desc": "Reset Ender Chest for player on death",
+  "yacl3.config.exphardcore:config.dropItemsOnDeath": "Drop items on death",
+  "yacl3.config.exphardcore:config.dropItemsOnDeath.desc": "Drop player items on death as normal (false=delete everything except book)",
   "yacl3.config.exphardcore:config.enableCustomHeartsIcon": "Enable custom hearts icon",
   "yacl3.config.exphardcore:config.enableCustomHeartsIcon.desc": "Use a custom hearts icon (needs resource pack, not provided currently)",
   "yacl3.config.exphardcore:config.replaceDeathScreenRespawnText": "Replace death respawn text",

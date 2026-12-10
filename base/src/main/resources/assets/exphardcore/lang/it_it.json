@@ -107,6 +107,8 @@
   "yacl3.config.exphardcore:config.enableLifeQuirks.desc": "Dai ad ogni nuovo personaggio un effetto minore casuale",
   "yacl3.config.exphardcore:config.resetEnderChest": "Resetta Ender Chest",
   "yacl3.config.exphardcore:config.resetEnderChest.desc": "Resetta Ender Chest per un giocatore alla morte",
+  "yacl3.config.exphardcore:config.dropItemsOnDeath": "Drop oggetti alla morte",
+  "yacl3.config.exphardcore:config.dropItemsOnDeath.desc": "Drop di tutti li oggetti del giocatore come al solito (false=elimina tutto a parte diario)",
   "yacl3.config.exphardcore:config.enableCustomHeartsIcon": "Abilita icona cuori personalizzata",
   "yacl3.config.exphardcore:config.enableCustomHeartsIcon.desc": "Usa un icona cuori diversa (richiede resource pack, non fornito al momento)",
   "yacl3.config.exphardcore:config.replaceDeathScreenRespawnText": "Sostituisci testo respawn",
