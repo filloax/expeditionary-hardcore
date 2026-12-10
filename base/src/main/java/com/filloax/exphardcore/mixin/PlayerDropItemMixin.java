@@ -13,7 +13,7 @@ public abstract class PlayerDropItemMixin {
 
     @Inject(method = "drop(Z)V", at = @At("HEAD"), cancellable = true)
     private void exphardcore$preventLogbookDrop(boolean dropAll, CallbackInfo ci) {
-        if (!ExpeditionaryHardcoreConfig.preventLogbookDrop) return;
+        if (!ExpeditionaryHardcoreConfig.get().getPreventLogbookDrop()) return;
         ServerPlayer player = (ServerPlayer) (Object) this;
         if (LogbookOwner.isLogbookOwnedBy(player.getInventory().getSelectedItem(), player)) {
             ci.cancel();

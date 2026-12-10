@@ -16,7 +16,7 @@ public abstract class AbstractContainerMenuDropMixin {
 
     @Inject(method = "clicked", at = @At("HEAD"), cancellable = true)
     private void exphardcore$preventLogbookActions(int slot, int button, ContainerInput input, Player player, CallbackInfo ci) {
-        if (!ExpeditionaryHardcoreConfig.preventLogbookDrop) return;
+        if (!ExpeditionaryHardcoreConfig.get().getPreventLogbookDrop()) return;
 
         AbstractContainerMenu menu = (AbstractContainerMenu) (Object) this;
 

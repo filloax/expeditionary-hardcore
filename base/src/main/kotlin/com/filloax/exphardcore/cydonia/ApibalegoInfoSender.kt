@@ -4,9 +4,9 @@ import com.filloax.exphardcore.ExpeditionaryHardcore
 import com.filloax.exphardcore.character.PlayerLifeData
 import com.filloax.exphardcore.character.getAllExpeditionLives
 import com.filloax.exphardcore.character.getExpeditionLifeOrNull
-import com.filloax.exphardcore.config.CydoniaModeConfig
+import com.filloax.exphardcore.config.cydoniaModeConfig
 import com.filloax.exphardcore.item.ExpeditionaryHardcoreItems
-import com.ruslan.apibalego.config.ApiBalegoConfig
+import com.ruslan.apibalego.config.apibalegoConfig
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import net.minecraft.server.level.ServerPlayer
@@ -88,7 +88,7 @@ object ApibalegoInfoSender {
 
     // other thread so this does not take up time
     private fun <T> sendDataAsync(endpoint: String, data: T, serializer: KSerializer<T>) = thread {
-        if (!ExpeditionaryHardcore.cydoniaMode || !CydoniaModeConfig.sendInfoToApibalego) return@thread
+        if (!ExpeditionaryHardcore.cydoniaMode || !cydoniaModeConfig.sendInfoToApibalego) return@thread
 
         val url = getApibalegoUrl()
         val bodyStr = json.encodeToString(serializer, data)
@@ -114,10 +114,10 @@ object ApibalegoInfoSender {
     }
 
     private fun getApibalegoUrl(): String {
-        return ApiBalegoConfig.dataSyncUrl
+        return apibalegoConfig.dataSyncUrl
     }
 
     private fun getApibalegoApiKey(): String {
-        return ApiBalegoConfig.dataSyncApiKey
+        return apibalegoConfig.dataSyncApiKey
     }
 }

@@ -1,12 +1,10 @@
 package com.filloax.exphardcore.character.team
 
 import com.filloax.exphardcore.ExpeditionaryHardcore
-import com.filloax.exphardcore.character.CharacterLoadoutHandler
-import com.filloax.exphardcore.config.CydoniaModeConfig
-import com.filloax.exphardcore.config.MultiplayerConfig
+import com.filloax.exphardcore.config.exphardcoreConfig
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
-import java.util.UUID
+import java.util.*
 
 /**
  * Normally: teams managed by players
@@ -15,7 +13,7 @@ import java.util.UUID
  */
 object TeamManager {
     fun multiplayerEnabled(): Boolean =
-        ExpeditionaryHardcore.cydoniaMode || MultiplayerConfig.enableTeams
+        ExpeditionaryHardcore.cydoniaMode || exphardcoreConfig.enableTeams
 
     // Main uuid if the given player is a secondary member; null if they are a main or teamless
     fun mainUuidFor(server: MinecraftServer, playerUuid: UUID): UUID? {

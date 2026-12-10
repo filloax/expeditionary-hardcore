@@ -1,7 +1,7 @@
 package com.filloax.exphardcore.client
 
 import com.filloax.exphardcore.ExpeditionaryHardcore
-import com.filloax.exphardcore.config.ExpeditionaryHardcoreConfig
+import com.filloax.exphardcore.config.exphardcoreConfig
 import net.minecraft.client.Minecraft
 import net.minecraft.data.AtlasIds
 import net.minecraft.resources.Identifier
@@ -23,7 +23,7 @@ object HeartGfx {
             return vanillaSprite
         }
 
-        if (ExpeditionaryHardcoreConfig.enableCustomHeartsIcon || ExpeditionaryHardcore.cydoniaMode) {
+        if (exphardcoreConfig.enableCustomHeartsIcon || ExpeditionaryHardcore.cydoniaMode) {
             val overrideId = overrideIds.getOrPut(vanillaSprite) {
                 Identifier.fromNamespaceAndPath(ExpeditionaryHardcore.MOD_ID, vanillaSprite.path)
             }

@@ -190,7 +190,7 @@ jobs:
         ## Dependencies
 
         **All Loaders:**
-        - [ResourcefulConfig](https://modrinth.com/mod/resourceful-config)
+        - [YACL](https://modrinth.com/mod/yacl)
 
         **Fabric:**
         - [Fabric API](https://modrinth.com/mod/fabric-api)
@@ -246,12 +246,12 @@ jobs:
           - platform: neoforge
             name: Neoforge
             dependencies: |
-              resourceful-config(required)
+              yacl(required)
               kotlin-for-forge(required)
           - platform: fabric
             name: Fabric
             dependencies: |
-              resourceful-config(required)
+              yacl(required)
               fabric-language-kotlin(required)
               fabric-api(required)
               modmenu(recommended)

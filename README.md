@@ -45,11 +45,11 @@ Mod available for Fabric and Neoforge.
 
 Fabric Requirements
 - [Fabric API](https://modrinth.com/mod/fabric-api)
-- [ResourcefulConfig](https://modrinth.com/mod/resourceful-config)
+- [YACL](https://modrinth.com/mod/yacl)
 - [Mod Menu](https://modrinth.com/mod/modmenu) (recommended)
 
 Neoforge Requirements
-- [Resourceful Config](https://modrinth.com/mod/resourceful-config)
+- [YACL](https://modrinth.com/mod/yacl)
 - [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge)
 
 [FilloaxLib](https://modrinth.com/mod/filloaxlib) is included with the mod.

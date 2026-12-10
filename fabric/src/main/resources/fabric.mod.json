@@ -36,6 +36,12 @@
         "adapter": "kotlin"
       }
     ],
+    "modmenu": [
+      {
+        "value": "com.filloax.exphardcore.compat.ModMenuIntegration",
+        "adapter": "kotlin"
+      }
+    ],
     "fabric-datagen": [
       {
         "value": "com.filloax.exphardcore.data.ExpeditionaryHardcoreDataGenerator",
@@ -46,7 +52,7 @@
   "depends": {
     "filloaxlib": ">=${filloaxlib_version}",
     "fabric-language-kotlin": ">=${fabric_kotlin_version}",
-    "resourcefulconfig": ">=${rconfig_version}",
+    "yet_another_config_lib_v3": ">=${yacl_version}",
     "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": ">=${fapi_version}",
     "minecraft": "${fabric_minecraft_version_range}"

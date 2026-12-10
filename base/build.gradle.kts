@@ -43,7 +43,7 @@ dependencies {
 
 	compileOnly(utils.getFilloaxlib())
 	compileOnly(utils.getApibalego())
-	compileOnly(utils.getResourcefulConfig())
+	compileOnly(utils.getYacl())
 	compileOnly(libs.distanthorizons.api)
 	compileOnly(libs.iris.fabric)
 

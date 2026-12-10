@@ -93,7 +93,7 @@ dependencies {
 
 	listOf(
 		libs.fabric.kotlin,
-		utils.getResourcefulConfig("fabric"),
+		utils.getYacl("fabric"),
 	).forEach {
 		implementation(it)
 		if (includeDeps)
@@ -124,6 +124,7 @@ dependencies {
 
 	compileOnly(libs.distanthorizons.api)
 	compileOnly(libs.iris.fabric)
+	compileOnly(libs.modmenu)
 
 	// only for IDE testing
 	localRuntime(libs.modmenu)

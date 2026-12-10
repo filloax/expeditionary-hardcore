@@ -28,9 +28,9 @@ issueTrackerURL="https://github.com/filloax/expeditionary-hardcore/issues"
     versionRange="${minecraft_version_range}"
 
 [[dependencies]]
-    modId="resourcefulconfig"
+    modId="yet_another_config_lib_v3"
     type="required"
-    versionRange="[${rconfig_version},)"
+    versionRange="[${yacl_version},)"
 
 [[dependencies]]
     modId="filloaxlib"

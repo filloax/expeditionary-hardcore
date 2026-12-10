@@ -2,7 +2,7 @@ package com.filloax.exphardcore.client.model
 
 import com.filloax.exphardcore.ExpeditionaryHardcore
 import com.filloax.exphardcore.ExpeditionaryHardcore.Companion.MOD_ID
-import com.filloax.exphardcore.config.ExpeditionaryHardcoreConfig
+import com.filloax.exphardcore.config.exphardcoreConfig
 import com.filloax.exphardcore.network.DATA_PLAYER_MODEL
 import com.filloax.fxlib.api.networking.getTrackedData
 import com.mojang.blaze3d.platform.NativeImage
@@ -45,7 +45,7 @@ object PlayerModelOverrides {
     )
 
     fun forPlayer(entity: Entity): PlayerModelOverride? {
-        if (!ExpeditionaryHardcoreConfig.replacePlayerModel) return null
+        if (!exphardcoreConfig.replacePlayerModel) return null
         val resourceId = entity.getTrackedData(DATA_PLAYER_MODEL)?.getOrNull() ?: return null
         return models[resourceId]
     }

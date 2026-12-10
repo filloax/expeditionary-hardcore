@@ -4,7 +4,7 @@ import com.filloax.exphardcore.ExpeditionaryHardcore
 import com.filloax.exphardcore.character.quirk.LifeQuirkHandler
 import com.filloax.exphardcore.character.team.TeamManager
 import com.filloax.exphardcore.compat.DistantHorizonsWorldGenCompat
-import com.filloax.exphardcore.config.ExpeditionaryHardcoreConfig
+import com.filloax.exphardcore.config.exphardcoreConfig
 import com.filloax.exphardcore.cydonia.ApibalegoInfoSender
 import com.filloax.exphardcore.expedition.ExpeditionMode
 import com.filloax.exphardcore.item.*
@@ -29,7 +29,7 @@ object LifeHandler {
     fun newLife(player: ServerPlayer, position: BlockPos) {
         if (!ExpeditionMode.enabled) return
 
-        if (ExpeditionaryHardcoreConfig.resetEnderChest) {
+        if (exphardcoreConfig.resetEnderChest) {
             player.enderChestInventory.clearContent()
         }
 

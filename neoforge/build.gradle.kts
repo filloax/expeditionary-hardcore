@@ -63,7 +63,7 @@ dependencies {
 
     listOf(
         libs.kotlinforge,
-        utils.getResourcefulConfig("neoforge"),
+        utils.getYacl("neoforge"),
     ).forEach {
         implementation(it)
         if (includeDeps)

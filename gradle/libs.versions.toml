@@ -12,9 +12,10 @@
     filloaxlib = "0.42.4-26.3"
     # optional: separate version for filloaxlib common, defaults to filloaxlib version if unset
 #    filloaxlibCommon = "0.38.0a-26.2"
-    apibalego = "1.1.1-26.3"
-    rconfig = "6.0.1"
-    rconfigMc = "26.3"
+    apibalego = "1.2.0-26.3"
+    # Get versions from https://modrinth.com/mod/yacl/versions
+    yacl = "3.9.12"
+    yaclMc = "26.3"
     distanthorizons-api = "7.2.0"
     distanthorizons = "3.3.4-26.3"
     iris-fabric = "1.11.7+26.3-fabric"

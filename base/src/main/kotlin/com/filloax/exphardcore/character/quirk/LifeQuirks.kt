@@ -1,7 +1,7 @@
 package com.filloax.exphardcore.character.quirk
 
 import com.filloax.exphardcore.ExpeditionaryHardcore
-import com.filloax.exphardcore.config.ExpeditionaryHardcoreConfig
+import com.filloax.exphardcore.config.exphardcoreConfig
 import com.filloax.fxlib.api.json.IdentifierSerializer
 import com.filloax.fxlib.api.json.IntToBooleanSerializer
 import com.filloax.fxlib.api.json.KotlinJsonResourceReloadListener
@@ -29,7 +29,7 @@ object LifeQuirksResolver {
             LifeQuirkDefinitions.all.filterValues { !it.builtin }
 
     val enableQuirks: Boolean
-        get() = ExpeditionaryHardcoreConfig.enableLifeQuirks && (
+        get() = exphardcoreConfig.enableLifeQuirks && (
             if (ExpeditionaryHardcore.modCompat.isApibalegoLoaded)
                 LifeQuirksApibalego.apiEnabledQuirks
             else

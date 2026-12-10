@@ -11,7 +11,7 @@ import com.filloax.exphardcore.character.quirk.LifeQuirksResolver
 import com.filloax.exphardcore.character.applyExpeditionState
 import com.filloax.exphardcore.character.refreshExpeditionData
 import com.filloax.exphardcore.character.team.ServerTeamsData
-import com.filloax.exphardcore.config.ExpeditionaryHardcoreConfig
+import com.filloax.exphardcore.config.exphardcoreConfig
 import com.filloax.exphardcore.expedition.ExpeditionMode
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.arguments.StringArgumentType
@@ -303,7 +303,7 @@ object MainCommand {
 
         val playerLifeData = player.getExpeditionLife()
 
-        if (!source.permissions().hasPermission((Permissions.COMMANDS_MODERATOR)) && ExpeditionaryHardcoreConfig.allowChangingName) {
+        if (!source.permissions().hasPermission((Permissions.COMMANDS_MODERATOR)) && exphardcoreConfig.allowChangingName) {
             source.sendFailure(Component.translatable("exphardcore.commands.exphardcore.name_change_refuse"))
             return 0
         }
