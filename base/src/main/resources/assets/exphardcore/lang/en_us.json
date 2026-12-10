@@ -34,7 +34,7 @@
   "exphardcore.commands.exphardcore.expedition.status_on": "Expedition mode is §aon§r for this world.",
   "exphardcore.commands.exphardcore.expedition.status_off": "Expedition mode is §coff§r for this world.",
 
-  "exphardcore.gamemode.expedition": "Expedition",
+  "gameMode.exphardcore.expedition": "Expedition",
   "gamerule.exphardcore.expedition": "Expedition mode",
 
   "exphardcore.commands.exphardcore.team.invite_self": "You cannot invite yourself.",

@@ -34,7 +34,7 @@
   "exphardcore.commands.exphardcore.expedition.status_on": "La modalità Spedizione è §aattiva§r per questo mondo.",
   "exphardcore.commands.exphardcore.expedition.status_off": "La modalità Spedizione è §cdisattivata§r per questo mondo.",
 
-  "exphardcore.gamemode.expedition": "Spedizione",
+  "gameMode.exphardcore.expedition": "Spedizione",
   "gamerule.exphardcore.expedition": "Modalità Spedizione",
 
   "exphardcore.commands.exphardcore.team.invite_self": "Non puoi invitare te stesso.",
