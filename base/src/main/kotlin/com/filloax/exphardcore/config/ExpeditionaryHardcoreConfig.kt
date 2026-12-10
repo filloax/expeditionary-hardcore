@@ -42,6 +42,11 @@ class ExpeditionaryHardcoreConfig {
     @TickBox
     var dropItemsOnDeath = true
 
+    @SerialEntry(comment = "Set time to day on respawn with new character (only SSP/if only player in server)")
+    @AutoGen(category = MAIN)
+    @TickBox
+    var setDayOnRespawn = false
+
     @SerialEntry(comment = "Shows character's life stats on death screen")
     @AutoGen(category = MAIN)
     @TickBox

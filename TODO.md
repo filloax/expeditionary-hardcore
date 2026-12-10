@@ -7,7 +7,7 @@
 - [x] Show current life stats on death (mainly duration?)
 - [ ] 26.4 update
 - [x] Lost logbook name not localised (as it is the book title)
-- [ ] Config to set time to day on respawn
+- [x] Config to set time to day on respawn
 
 ### low prio
 

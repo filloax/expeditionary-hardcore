@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.network.Filterable
-import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.clock.ClockTimeMarkers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.WrittenBookContent
 import java.util.*
@@ -33,6 +33,8 @@ object LifeHandler {
         if (exphardcoreConfig.resetEnderChest) {
             player.enderChestInventory.clearContent()
         }
+
+        trySetDay(player)
 
         val newLifeData = player.newExpeditionLife()
         newLifeData.spawnPoint = position
@@ -126,6 +128,21 @@ object LifeHandler {
                 && !stack.`is`(ExpeditionaryHardcoreItems.SIGNED_EXPEDITIONERS_LOGBOOK)
             ) {
                 inventory.removeItemNoUpdate(slot)
+            }
+        }
+    }
+
+    private fun trySetDay(player: ServerPlayer) {
+        if (!exphardcoreConfig.setDayOnRespawn) {
+            return
+        }
+
+        val server = player.level().server
+        val players = server.playerList.players
+        if (players.size == 1 && players.all { it.uuid == player.uuid }) {
+            // Use overworld clock, player might die in a dimension without one
+            server.overworld().dimensionType().defaultClock().ifPresent { clock ->
+                server.clockManager().moveToTimeMarker(clock, ClockTimeMarkers.DAY)
             }
         }
     }
