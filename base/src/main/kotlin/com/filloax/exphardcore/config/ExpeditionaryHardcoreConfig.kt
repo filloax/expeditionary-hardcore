@@ -42,6 +42,11 @@ class ExpeditionaryHardcoreConfig {
     @TickBox
     var enableCustomHeartsIcon = false
 
+    @SerialEntry(comment = "Replace respawn text in death screen in Expedition mode")
+    @AutoGen(category = MAIN)
+    @TickBox
+    var replaceDeathScreenRespawnText = true
+
     //#endregion
 
     //#region Respawn
