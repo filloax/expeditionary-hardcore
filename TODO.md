@@ -5,7 +5,7 @@
 - [x] Rename "respawn" button
 - [ ] backport to 1.20.1 and 1.21.1
 - [x] Show current life stats on death (mainly duration?)
-- [ ] 26.4 update
+- [x] 26.4 update
 - [x] Lost logbook name not localised (as it is the book title)
 - [x] Config to set time to day on respawn
 

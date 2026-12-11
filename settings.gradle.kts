@@ -20,7 +20,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-val modid: String by settings
+val modid = providers.gradleProperty("modid").get()
 
 rootProject.name = modid
 

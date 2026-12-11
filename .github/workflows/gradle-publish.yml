@@ -1,9 +1,8 @@
 #   "chore: release": all targets
 #   "chore: release(modrinth)": only x platform (github, curseforge, modrinth)
 env:
-  # TODO: set when created projs
-  CURSEFORGE_ID: ""
-  MODRINTH_ID: ""
+  CURSEFORGE_ID: "1752909"
+  MODRINTH_ID: "8uiyKEyO"
 
 on:
   workflow_dispatch:
@@ -262,7 +261,6 @@ jobs:
       with:
         name: build-artifacts
 
-    # mc-publish skips platforms without a token
     - name: Publish
       uses: Kir-Antipov/mc-publish@v3.3
       with:

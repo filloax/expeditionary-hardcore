@@ -20,6 +20,14 @@ import net.minecraft.world.level.Level
 import java.util.function.Consumer
 
 class ExpeditionersLogbookItem(properties: Properties) : WritableBookItem(properties), LogbookItem {
+    companion object {
+        /// Not really needed as a helper, just to have something here to remind of the mixin's existance
+        @JvmStatic
+        fun shouldHideSignButton(stack: ItemStack): Boolean {
+            return stack.`is`(ExpeditionaryHardcoreItems.EXPEDITIONERS_LOGBOOK)
+        }
+    }
+
     override fun isFoil(stack: ItemStack): Boolean {
         val owner = stack.get(ExpeditionaryHardcoreDataComponents.LOGBOOK_OWNER)
             ?: return clientPlayerLifeData?.didCreation != true

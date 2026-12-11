@@ -1,4 +1,4 @@
-val modVersion: String by project
+val modVersion = property("modVersion") as String
 
 plugins {
     alias(libs.plugins.ideaext)

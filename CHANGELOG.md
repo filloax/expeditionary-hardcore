@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.0
+
+*Yet Another Revelations Minor Delay*
+
+- \[26.4] Port to 26.4
+- Replace Resourceful Config with YACL
+  * Old configs get automatically migrated to new format
+- change text of Respawn button in death screen (configurable)
+- make world selection say "Expedition" for expedition worlds
+- optionally remove (not drop) all items except logbook on death (configurable, opt-in)
+- show time survived on death screen (configurable)
+- Fix lost logbook name localisation
+- Set time to day on respawn (you guessed it, configurable, also opt-in)
+- Fix logbooks being signable before death
+- \[Cydonia mode] update bundled Apibalego to 1.2.1
+
 ## 1.0.0
 
 *First release*

@@ -27,6 +27,7 @@
     "client.ClientPlayerDropItemMixin",
     "client.CuboidItemModelWrapperMixin",
     "client.DeathScreenMixin",
+    "client.BookEditScreenMixin",
     "client.GridLayoutAccessor",
     "client.HudHeartsMixin",
     "client.IrisCommonUniformsMixin",
