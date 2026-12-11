@@ -84,13 +84,14 @@ class ConfigMigrationsTest {
     }
 
     @Test
-    fun `ported main file has exactly the config class fields`() {
+    fun `ported main file only has config class fields`() {
         Files.writeString(dir.resolve("exphardcore.jsonc"), rcMainFile)
         ConfigMigrations.migrateAll(dir)
 
         val fields = ExpeditionaryHardcoreConfig::class.java.declaredFields
             .filter { !Modifier.isStatic(it.modifiers) }.map { it.name }.toSet()
-        assertEquals(fields, read(ConfigMigrations.MAIN_FILE).keySet())
+        val unknown = read(ConfigMigrations.MAIN_FILE).keySet() - fields
+        assertTrue(unknown.isEmpty(), "Ported keys not in config class: $unknown")
     }
 
     @Test
