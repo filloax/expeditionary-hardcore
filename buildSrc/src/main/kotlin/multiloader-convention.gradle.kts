@@ -100,14 +100,14 @@ repositories {
 val libs = project.versionCatalogs.find("libs").get()
 
 // Project settings
-val modid: String by project
-val modName: String by project
-val modIcon: String by project
-val author: String by project
-val license: String by project
-val displayUrl: String by project
-val modVersion: String by project
-val versionType: String? by project
+val modid = property("modid") as String
+val modName = property("modName") as String
+val modIcon = property("modIcon") as String
+val author = property("author") as String
+val license = property("license") as String
+val displayUrl = property("displayUrl") as String
+val modVersion = property("modVersion") as String
+val versionType = findProperty("versionType") as String?
 
 val versionSuffix = if (versionType?.isBlank() == true) "" else "-$versionType"
 
