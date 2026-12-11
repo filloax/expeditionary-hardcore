@@ -1,9 +1,8 @@
 #   "chore: release": all targets
 #   "chore: release(modrinth)": only x platform (github, curseforge, modrinth)
 env:
-  # TODO: set when created projs
-  CURSEFORGE_ID: ""
-  MODRINTH_ID: ""
+  CURSEFORGE_ID: "1752909"
+  MODRINTH_ID: "8uiyKEyO"
 
 on:
   workflow_dispatch:
@@ -190,7 +189,7 @@ jobs:
         ## Dependencies
 
         **All Loaders:**
-        - [ResourcefulConfig](https://modrinth.com/mod/resourceful-config)
+        - [YACL](https://modrinth.com/mod/yacl)
 
         **Fabric:**
         - [Fabric API](https://modrinth.com/mod/fabric-api)
@@ -246,12 +245,12 @@ jobs:
           - platform: neoforge
             name: Neoforge
             dependencies: |
-              resourceful-config(required)
+              yacl(required)
               kotlin-for-forge(required)
           - platform: fabric
             name: Fabric
             dependencies: |
-              resourceful-config(required)
+              yacl(required)
               fabric-language-kotlin(required)
               fabric-api(required)
               modmenu(recommended)
@@ -262,7 +261,6 @@ jobs:
       with:
         name: build-artifacts
 
-    # mc-publish skips platforms without a token
     - name: Publish
       uses: Kir-Antipov/mc-publish@v3.3
       with:

@@ -21,8 +21,7 @@ class SignedExpeditionersLogbookItem(properties: Properties) : WrittenBookItem(p
     }
 
     companion object {
-        // TODO: make language server-side
-        // Title stamped on a logbook auto-signed on death, so it can be identified if found by another life
-        const val LOST_LOGBOOK_TITLE = "Lost Logbook"
+        const val LOST_LOGBOOK_TITLE = "Lost Logbook" // Unseen since fix, just to give something to the game
+        const val LOST_LOGBOOK_NAME_KEY = "item.exphardcore.signed_expeditioner_logbook.lost"
     }
 }

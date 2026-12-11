@@ -4,7 +4,7 @@ import com.filloax.exphardcore.ExpeditionaryHardcore
 import com.filloax.exphardcore.character.quirk.LifeQuirkHandler
 import com.filloax.exphardcore.character.team.TeamManager
 import com.filloax.exphardcore.compat.DistantHorizonsWorldGenCompat
-import com.filloax.exphardcore.config.ExpeditionaryHardcoreConfig
+import com.filloax.exphardcore.config.exphardcoreConfig
 import com.filloax.exphardcore.cydonia.ApibalegoInfoSender
 import com.filloax.exphardcore.expedition.ExpeditionMode
 import com.filloax.exphardcore.item.*
@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.network.Filterable
+import net.minecraft.world.clock.ClockTimeMarkers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.WrittenBookContent
 import java.util.*
@@ -29,9 +30,11 @@ object LifeHandler {
     fun newLife(player: ServerPlayer, position: BlockPos) {
         if (!ExpeditionMode.enabled) return
 
-        if (ExpeditionaryHardcoreConfig.resetEnderChest) {
+        if (exphardcoreConfig.resetEnderChest) {
             player.enderChestInventory.clearContent()
         }
+
+        trySetDay(player)
 
         val newLifeData = player.newExpeditionLife()
         newLifeData.spawnPoint = position
@@ -87,6 +90,7 @@ object LifeHandler {
     @JvmStatic
     fun onPlayerDeath(player: ServerPlayer) {
         recordDeathPoint(player)
+        clearItemsBeforeDeathDrop(player)
         signLogbookOnDeath(player)
     }
 
@@ -109,6 +113,36 @@ object LifeHandler {
             val stack = inventory.getItem(slot)
             if (stack.item is ExpeditionersLogbookItem) {
                 inventory.setItem(slot, stack.signAsLostLogbook(player))
+            }
+        }
+    }
+
+    private fun clearItemsBeforeDeathDrop(player: ServerPlayer) {
+        if (exphardcoreConfig.dropItemsOnDeath) return
+
+        val inventory = player.inventory
+        for (slot in 0 until inventory.containerSize) {
+            val stack = inventory.getItem(slot)
+            if (
+                !stack.`is`(ExpeditionaryHardcoreItems.EXPEDITIONERS_LOGBOOK)
+                && !stack.`is`(ExpeditionaryHardcoreItems.SIGNED_EXPEDITIONERS_LOGBOOK)
+            ) {
+                inventory.removeItemNoUpdate(slot)
+            }
+        }
+    }
+
+    private fun trySetDay(player: ServerPlayer) {
+        if (!exphardcoreConfig.setDayOnRespawn) {
+            return
+        }
+
+        val server = player.level().server
+        val players = server.playerList.players
+        if (players.size == 1 && players.all { it.uuid == player.uuid }) {
+            // Use overworld clock, player might die in a dimension without one
+            server.overworld().dimensionType().defaultClock().ifPresent { clock ->
+                server.clockManager().moveToTimeMarker(clock, ClockTimeMarkers.DAY)
             }
         }
     }
@@ -185,6 +219,10 @@ object LifeHandler {
         signed.set(
             DataComponents.WRITTEN_BOOK_CONTENT,
             WrittenBookContent(Filterable.passThrough(SignedExpeditionersLogbookItem.LOST_LOGBOOK_TITLE), authorName, 0, pages, true)
+        )
+        signed.set(
+            DataComponents.CUSTOM_NAME,
+            Component.translatable(SignedExpeditionersLogbookItem.LOST_LOGBOOK_NAME_KEY).withStyle { it.withItalic(false) }
         )
 
         // TODO: make language server-side

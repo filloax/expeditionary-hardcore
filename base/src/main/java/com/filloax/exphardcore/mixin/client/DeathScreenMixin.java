@@ -1,0 +1,36 @@
+package com.filloax.exphardcore.mixin.client;
+
+import com.filloax.exphardcore.client.DeathScreenHelpers;
+import com.llamalad7.mixinextras.expression.Definition;
+import com.llamalad7.mixinextras.expression.Expression;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.gui.ActiveTextCollector;
+import net.minecraft.client.gui.TextAlignment;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.network.chat.MutableComponent;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+@Mixin(DeathScreen.class)
+public class DeathScreenMixin {
+    @Definition(id = "translatable", method = "Lnet/minecraft/network/chat/Component;translatable(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;")
+    @Expression("translatable('deathScreen.respawn')")
+    @ModifyExpressionValue(method = "init", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private MutableComponent expeditionaryhardcore$replaceRespawnText(MutableComponent original) {
+        return DeathScreenHelpers.getCustomDeathScreenRespawnText(original);
+    }
+
+    @Inject(method = "visitText", at = @At("TAIL"))
+    private void expeditionaryhardcore$afterVisitText(ActiveTextCollector output, CallbackInfo ci, @Local(name = "middleLine") int middleLine) {
+        AtomicInteger ay = new AtomicInteger(100);
+        DeathScreenHelpers.addDeathScreenText(component -> {
+            int y = ay.addAndGet(15);
+            output.accept(TextAlignment.CENTER, middleLine, y, component);
+        });
+    }
+}

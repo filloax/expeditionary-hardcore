@@ -8,9 +8,9 @@ plugins {
 }
 val utils = project.utils(versionCatalogs, ext)
 
-val modid: String by project
-val modVersion: String by project
-val versionType: String? by project
+val modid = property("modid") as String
+val modVersion = property("modVersion") as String
+val versionType = findProperty("versionType") as String?
 val minecraftVersion = libs.versions.minecraft.asProvider().get()
 val cydoniaMode = (property("cydoniaMode") as String).toBoolean()
 
@@ -43,7 +43,7 @@ dependencies {
 
 	compileOnly(utils.getFilloaxlib())
 	compileOnly(utils.getApibalego())
-	compileOnly(utils.getResourcefulConfig())
+	compileOnly(utils.getYacl())
 	compileOnly(libs.distanthorizons.api)
 	compileOnly(libs.iris.fabric)
 

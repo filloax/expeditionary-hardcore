@@ -1,8 +1,8 @@
 package com.filloax.exphardcore.respawn
 
 import com.filloax.exphardcore.ExpeditionaryHardcore
+import com.filloax.exphardcore.config.exphardcoreConfig
 import com.filloax.exphardcore.config.ExpeditionaryHardcoreConfigHandler
-import com.filloax.exphardcore.config.RespawnConfig
 import com.filloax.exphardcore.utils.id
 import com.ruslan.apibalego.http.ApiEntry
 import com.ruslan.apibalego.http.ApiEntryHandler
@@ -56,18 +56,18 @@ object RespawnConfigResolver {
 
 
     private fun loadFromConfig(): RespawnConfigDto {
-        if (ExpeditionaryHardcoreConfigHandler.config == null) {
+        if (!ExpeditionaryHardcoreConfigHandler.initialized) {
             throw IllegalStateException("Config not initialized!")
         }
 
         return RespawnConfigDto(
-            respawnCenter = RespawnConfig.respawnCenter,
-            respawnDistribution = RespawnConfig.respawnDistribution,
-            respawnRadiusMin = RespawnConfig.respawnRadiusMin,
-            respawnRadiusMax = RespawnConfig.respawnRadiusMax,
-            minDistanceFromLastRespawn = RespawnConfig.minDistanceFromLastRespawn,
-            respawnDistributionMidpoint = RespawnConfig.respawnDistributionMidpoint,
-            avoidOceans = RespawnConfig.avoidOceans,
+            respawnCenter = exphardcoreConfig.respawnCenter,
+            respawnDistribution = exphardcoreConfig.respawnDistribution,
+            respawnRadiusMin = exphardcoreConfig.respawnRadiusMin,
+            respawnRadiusMax = exphardcoreConfig.respawnRadiusMax,
+            minDistanceFromLastRespawn = exphardcoreConfig.minDistanceFromLastRespawn,
+            respawnDistributionMidpoint = exphardcoreConfig.respawnDistributionMidpoint,
+            avoidOceans = exphardcoreConfig.avoidOceans,
         )
     }
 }

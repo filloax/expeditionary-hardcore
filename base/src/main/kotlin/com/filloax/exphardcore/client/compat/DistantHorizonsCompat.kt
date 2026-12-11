@@ -1,8 +1,7 @@
 package com.filloax.exphardcore.client.compat
 
 import com.filloax.exphardcore.ExpeditionaryHardcore
-import com.filloax.exphardcore.config.ExpeditionaryHardcoreConfig
-import com.filloax.exphardcore.config.RespawnConfig
+import com.filloax.exphardcore.config.exphardcoreConfig
 import com.seibel.distanthorizons.api.DhApi
 import com.seibel.distanthorizons.api.enums.rendering.EDhApiRendererMode
 import com.seibel.distanthorizons.api.interfaces.config.IDhApiConfigValue
@@ -41,7 +40,7 @@ object DistantHorizonsCompat {
     }
 
     fun disableDistantHorizonsTemporarily() {
-        val seconds = RespawnConfig.respawnDistantHorizonsDisableSeconds
+        val seconds = exphardcoreConfig.respawnDistantHorizonsDisableSeconds
         if (seconds <= 0) return
 
         tryDh("disable") {

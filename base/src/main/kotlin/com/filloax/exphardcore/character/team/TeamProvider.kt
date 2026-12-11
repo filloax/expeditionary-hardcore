@@ -1,6 +1,6 @@
 package com.filloax.exphardcore.character.team
 
-import com.filloax.exphardcore.config.CydoniaModeConfig
+import com.filloax.exphardcore.config.cydoniaModeConfig
 import net.minecraft.server.MinecraftServer
 import java.util.UUID
 
@@ -95,7 +95,7 @@ object CydoniaTeamProvider : TeamProvider {
 
 
     private fun resolveCydoniaMain(server: MinecraftServer): UUID? {
-        val raw = CydoniaModeConfig.mainPlayer.trim()
+        val raw = cydoniaModeConfig.mainPlayer.trim()
         if (raw.isEmpty()) return null
         runCatching { return UUID.fromString(raw) }
         // treat as a player name: online player first, then the offline name cache

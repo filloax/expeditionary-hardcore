@@ -77,11 +77,22 @@ repositories {
     exclusiveContent {
         forRepository {
             maven {
-                name = "Team Resourceful Maven"
-                url = uri("https://maven.teamresourceful.com/repository/maven-public/")
+                name = "Xander Maven"
+                url = uri("https://maven.isxander.dev/releases")
             }
         }
-        filter { includeGroup("com.teamresourceful.resourcefulconfig") }
+        filter { includeGroup("dev.isxander") }
+    }
+
+    // for YACL
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Quilt"
+                url = uri("https://maven.quiltmc.org/repository/release")
+            }
+        }
+        filter { includeGroup("org.quiltmc.parsers") }
     }
 }
 
@@ -89,14 +100,14 @@ repositories {
 val libs = project.versionCatalogs.find("libs").get()
 
 // Project settings
-val modid: String by project
-val modName: String by project
-val modIcon: String by project
-val author: String by project
-val license: String by project
-val displayUrl: String by project
-val modVersion: String by project
-val versionType: String? by project
+val modid = property("modid") as String
+val modName = property("modName") as String
+val modIcon = property("modIcon") as String
+val author = property("author") as String
+val license = property("license") as String
+val displayUrl = property("displayUrl") as String
+val modVersion = property("modVersion") as String
+val versionType = findProperty("versionType") as String?
 
 val versionSuffix = if (versionType?.isBlank() == true) "" else "-$versionType"
 
@@ -116,7 +127,7 @@ val kotlinforgeVersion = libs.findVersion("kotlinforge").get()
 val kotlinforgeVersionRange = libs.findVersion("kotlinforge.range").get()
 
 // Libraries
-val rconfigVersion = libs.findVersion("rconfig").get().toString()
+val yaclVersion = libs.findVersion("yacl").get().toString()
 val filloaxlibVersion = libs.findVersion("filloaxlib").get().toString()
 val apibalegoVersion = libs.findVersion("apibalego").get().toString()
 
@@ -183,7 +194,7 @@ tasks.withType<ProcessResources>().configureEach {
         "kotlinforge_version" to kotlinforgeVersion,
         "kotlinforge_version_range" to kotlinforgeVersionRange,
 
-        "rconfig_version" to rconfigVersion,
+        "yacl_version" to yaclVersion,
         "filloaxlib_version" to filloaxlibVersion,
         "apibalego_version" to apibalegoVersion,
 

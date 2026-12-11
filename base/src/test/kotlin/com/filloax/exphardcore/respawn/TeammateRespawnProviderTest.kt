@@ -1,8 +1,8 @@
 package com.filloax.exphardcore.respawn
 
+import com.filloax.exphardcore.config.exphardcoreConfig
 import com.filloax.exphardcore.character.PlayerLifeData
 import com.filloax.exphardcore.character.PlayerLifeDataTestSupport
-import com.filloax.exphardcore.config.MultiplayerConfig
 import net.minecraft.SharedConstants
 import net.minecraft.core.BlockPos
 import net.minecraft.server.Bootstrap
@@ -65,14 +65,14 @@ class TeammateRespawnProviderTest {
     @BeforeEach
     fun setUp() {
         lifeDataSupport = PlayerLifeDataTestSupport.install()
-        savedMin = MultiplayerConfig.teammateRespawnRadiusMin
-        savedMax = MultiplayerConfig.teammateRespawnRadiusMax
+        savedMin = exphardcoreConfig.teammateRespawnRadiusMin
+        savedMax = exphardcoreConfig.teammateRespawnRadiusMax
     }
 
     @AfterEach
     fun tearDown() {
-        MultiplayerConfig.teammateRespawnRadiusMin = savedMin
-        MultiplayerConfig.teammateRespawnRadiusMax = savedMax
+        exphardcoreConfig.teammateRespawnRadiusMin = savedMin
+        exphardcoreConfig.teammateRespawnRadiusMax = savedMax
         lifeDataSupport.close()
     }
 
@@ -114,8 +114,8 @@ class TeammateRespawnProviderTest {
 
     @Test
     fun `scatters around online main within configured radius`() {
-        MultiplayerConfig.teammateRespawnRadiusMin = 0
-        MultiplayerConfig.teammateRespawnRadiusMax = 64
+        exphardcoreConfig.teammateRespawnRadiusMin = 0
+        exphardcoreConfig.teammateRespawnRadiusMax = 64
 
         val level = mockLevel(onlineMain = mockMain())
         repeat(50) { i ->
@@ -127,8 +127,8 @@ class TeammateRespawnProviderTest {
 
     @Test
     fun `respects minimum radius`() {
-        MultiplayerConfig.teammateRespawnRadiusMin = 40
-        MultiplayerConfig.teammateRespawnRadiusMax = 64
+        exphardcoreConfig.teammateRespawnRadiusMin = 40
+        exphardcoreConfig.teammateRespawnRadiusMax = 64
 
         val level = mockLevel(onlineMain = mockMain())
         repeat(50) { i ->
@@ -143,8 +143,8 @@ class TeammateRespawnProviderTest {
 
     @Test
     fun `exact position matches seeded formula`() {
-        MultiplayerConfig.teammateRespawnRadiusMin = 0
-        MultiplayerConfig.teammateRespawnRadiusMax = 64
+        exphardcoreConfig.teammateRespawnRadiusMin = 0
+        exphardcoreConfig.teammateRespawnRadiusMax = 64
 
         val level = mockLevel(onlineMain = mockMain())
         val player = mockSecondary(livesCount = 3)
@@ -155,8 +155,8 @@ class TeammateRespawnProviderTest {
 
     @Test
     fun `fixed radius when min equals max`() {
-        MultiplayerConfig.teammateRespawnRadiusMin = 50
-        MultiplayerConfig.teammateRespawnRadiusMax = 50
+        exphardcoreConfig.teammateRespawnRadiusMin = 50
+        exphardcoreConfig.teammateRespawnRadiusMax = 50
 
         val level = mockLevel(onlineMain = mockMain())
         val player = mockSecondary()
@@ -167,8 +167,8 @@ class TeammateRespawnProviderTest {
 
     @Test
     fun `same inputs produce the same position`() {
-        MultiplayerConfig.teammateRespawnRadiusMin = 0
-        MultiplayerConfig.teammateRespawnRadiusMax = 64
+        exphardcoreConfig.teammateRespawnRadiusMin = 0
+        exphardcoreConfig.teammateRespawnRadiusMax = 64
 
         val level = mockLevel(onlineMain = mockMain())
         val a = TeammateRespawnProvider(level, mockSecondary(livesCount = 2), mainUuid).getRespawnPosition()

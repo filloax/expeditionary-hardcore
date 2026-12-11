@@ -6,7 +6,7 @@ plugins {
     id("com.filloax.gradle.multiloader-convention")
 }
 
-val modid: String by project
+val modid = property("modid") as String
 
 configurations {
     create(COMMON_JAVA) {

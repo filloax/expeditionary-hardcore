@@ -1,11 +1,11 @@
 package com.filloax.exphardcore.respawn
 
+import com.filloax.exphardcore.config.exphardcoreConfig
 import com.filloax.exphardcore.ExpeditionaryHardcore
 import com.filloax.exphardcore.character.ServerAllPlayersLifeData
 import com.filloax.exphardcore.character.getAllExpeditionLives
 import com.filloax.exphardcore.character.getExpeditionLifeOrNull
 import com.filloax.exphardcore.character.team.TeamManager
-import com.filloax.exphardcore.config.MultiplayerConfig
 import com.filloax.exphardcore.expedition.ExpeditionMode
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.Registries
@@ -225,8 +225,8 @@ class TeammateRespawnProvider(
 
     override fun getRespawnPosition(): BlockPos {
         val center = getCenterPos()
-        val min = MultiplayerConfig.teammateRespawnRadiusMin
-        val max = MultiplayerConfig.teammateRespawnRadiusMax
+        val min = exphardcoreConfig.teammateRespawnRadiusMin
+        val max = exphardcoreConfig.teammateRespawnRadiusMax
         val radius = if (max <= min) max.toDouble() else min + random.nextDouble() * (max - min)
         val angle = random.nextDouble(2.0 * Math.PI)
         val dx = (radius * Mth.cos(angle)).toInt()

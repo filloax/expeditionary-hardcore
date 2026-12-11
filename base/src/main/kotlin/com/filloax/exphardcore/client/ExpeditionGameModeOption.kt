@@ -11,7 +11,7 @@ enum class ExpeditionGameModeOption(val gameMode: SelectedGameMode, val expediti
     EXPEDITION(SelectedGameMode.SURVIVAL, true);
 
     fun label(): Component =
-        if (expedition) Component.translatable("exphardcore.gamemode.expedition")
+        if (expedition) Component.translatable("gameMode.exphardcore.expedition")
         else gameMode.displayName
 
     companion object {

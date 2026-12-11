@@ -1,5 +1,6 @@
 package com.filloax.exphardcore
 
+import com.filloax.exphardcore.client.ConfigScreens
 import com.filloax.exphardcore.client.CreateWorldScreenHook
 import com.filloax.exphardcore.client.model.PlayerModelOverrides
 import com.filloax.exphardcore.expedition.ExpeditionGameRules
@@ -12,11 +13,13 @@ import net.minecraft.core.Registry
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.Identifier
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory
 import net.neoforged.neoforge.client.event.ScreenEvent
 import net.minecraft.world.item.CreativeModeTab
 import net.minecraft.world.item.CreativeModeTabs
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
+import net.neoforged.fml.ModLoadingContext
 import net.neoforged.fml.common.Mod
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent
@@ -34,6 +37,10 @@ object ExpeditionaryHardcoreNeo : ExpeditionaryHardcore() {
 
         runForDist(
             clientTarget = {
+                ModLoadingContext.get().activeContainer.registerExtensionPoint(
+                    IConfigScreenFactory::class.java,
+                    IConfigScreenFactory { _, parent -> ConfigScreens.create(parent) },
+                )
                 registerClientResourceListeners()
                 MOD_BUS.addListener<FMLClientSetupEvent> {
                     initClient()

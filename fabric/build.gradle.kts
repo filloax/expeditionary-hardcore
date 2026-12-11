@@ -11,9 +11,9 @@ plugins {
 
 val utils = project.utils(versionCatalogs, ext)
 
-val modid: String by project
-val modVersion: String by project
-val versionType: String? by project
+val modid = property("modid") as String
+val modVersion = property("modVersion") as String
+val versionType = findProperty("versionType") as String?
 val minecraftVersion = libs.versions.minecraft.asProvider().get()
 val cydoniaMode = (property("cydoniaMode") as String).toBoolean()
 val includeDeps = (property("includeDeps") as String).toBoolean()
@@ -63,11 +63,11 @@ loom {
             appendProjectPathToDisplayName.set(false)
 
             client()
-            vmArg("-Dfabric-api.datagen")
-            vmArg("-Dfabric-api.datagen.output-dir=${file("../base/src/generated/resources")}")
-            vmArg("-Dfabric-api.datagen.modid=${modid}")
+            systemProperties.put("fabric-api.datagen", "")
+            systemProperties.put("fabric-api.datagen.output-dir", file("../base/src/generated/resources").absolutePath)
+            systemProperties.put("fabric-api.datagen.modid", modid)
 
-            runDir("build/datagen")
+            runDirectory.set(layout.projectDirectory.dir("build/datagen"))
         }
     }
 }
@@ -93,7 +93,7 @@ dependencies {
 
 	listOf(
 		libs.fabric.kotlin,
-		utils.getResourcefulConfig("fabric"),
+		utils.getYacl("fabric"),
 	).forEach {
 		implementation(it)
 		if (includeDeps)
@@ -124,6 +124,7 @@ dependencies {
 
 	compileOnly(libs.distanthorizons.api)
 	compileOnly(libs.iris.fabric)
+	compileOnly(libs.modmenu)
 
 	// only for IDE testing
 	localRuntime(libs.modmenu)
@@ -155,7 +156,7 @@ if (cydoniaMode) {
 		)
 	)
 
-	val downloadDatapacks by tasks.registering {
+	val downloadDatapacks = tasks.register("downloadDatapacks") {
 		description = "Downloads the bundled datapacks for Cydonia mode"
 
 		dataPacks.forEach { pack ->
@@ -183,7 +184,7 @@ if (cydoniaMode) {
 		}
 	}
 
-	val extractDatapacks by tasks.registering(Copy::class) {
+	val extractDatapacks = tasks.register<Copy>("extractDatapacks") {
 		description = "Extracts the builtin datapacks into the mod resources"
 		dependsOn(downloadDatapacks)
 		dataPacks.forEach { pack ->
