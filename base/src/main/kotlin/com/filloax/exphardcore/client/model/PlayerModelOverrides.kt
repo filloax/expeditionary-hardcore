@@ -8,7 +8,8 @@ import com.filloax.fxlib.api.networking.getTrackedData
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Minecraft
 import net.minecraft.client.model.player.PlayerModel
-import net.minecraft.client.renderer.texture.DynamicTexture
+import net.minecraft.client.renderer.texture.ExternalTextureProvider
+import net.minecraft.client.renderer.texture.TextureResources
 import net.minecraft.resources.Identifier
 import net.minecraft.server.packs.resources.ResourceManager
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener
@@ -25,6 +26,7 @@ object PlayerModelOverrides {
 
     val reloadListener = ResourceManagerReloadListener { resourceManager: ResourceManager ->
         models.clear()
+        clearAndReleaseTextures()
         resourceManager.listResources(MODELS_PATH) { it.path.endsWith(".bbmodel") }
             .forEach { (fileId, resource) ->
                 val id = fileId.withPath { path ->
@@ -37,6 +39,7 @@ object PlayerModelOverrides {
     }
 
     private val models = mutableMapOf<Identifier, PlayerModelOverride>()
+    private val textures = mutableMapOf<Identifier, TextureResources>()
 
     class PlayerModelOverride(
         val id: Identifier,
@@ -68,9 +71,21 @@ object PlayerModelOverrides {
 
     private fun registerTexture(id: Identifier, bbModel: BbModel): Identifier? {
         val png = bbModel.texturePng ?: return null
-        val texture = DynamicTexture({ "$MOD_ID player model $id" }, NativeImage.read(png))
+        val texture = NativeImage.read(png).use { image ->
+            TextureResources.from2dImage({ "$MOD_ID player model $id" }, image)
+        }
         val textureId = id.withPath { "dynamic/$MODELS_PATH/$it" }
-        Minecraft.getInstance().textureManager.register(textureId, texture)
+        Minecraft.getInstance().textureManager.registerProvider(textureId, ExternalTextureProvider(texture))
+        textures.put(textureId, texture)?.close()
         return textureId
+    }
+
+    private fun clearAndReleaseTextures() {
+        val textureManager = Minecraft.getInstance().textureManager
+        textures.forEach { (textureId, texture) ->
+            textureManager.release(textureId)
+            texture.close()
+        }
+        textures.clear()
     }
 }

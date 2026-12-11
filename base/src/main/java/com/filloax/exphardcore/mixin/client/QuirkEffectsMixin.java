@@ -4,17 +4,14 @@ import com.filloax.exphardcore.client.QuirkGfx;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -41,10 +38,10 @@ public abstract class QuirkEffectsMixin {
     // sprite for the current quirk's own icon, loaded as a plain (non-atlas) texture
     @WrapOperation(
             method = "extractEffects",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V")
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V")
     )
     private void expeditionaryhardcore$quirkIcon(
-            GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height,
+            GuiGraphicsExtractor graphics, GuiPipeline pipeline, Identifier sprite, int x, int y, int width, int height,
             Operation<Void> original,
             @Local(name = "effect") MobEffectInstance effect
     ) {
@@ -77,11 +74,11 @@ public abstract class QuirkEffectsMixin {
     @Inject(method = "extractText", at = @At("RETURN"))
     private void expeditionaryhardcore$quirkTooltip(
             GuiGraphicsExtractor graphics, Component effectText, Component duration, Font font,
-            int x0, int y0, int textureWidth, int yStep, int mouseX, int mouseY, CallbackInfo ci
+            int x0, int y0, int textureWidth, int yStep, CallbackInfo ci
     ) {
         QuirkGfx.extractTooltip(
                 graphics, expeditionaryhardcore$currentEffect, effectText, duration, font,
-                x0, y0, textureWidth, yStep, mouseX, mouseY
+                x0, y0, textureWidth, yStep, graphics.mouseX(), graphics.mouseY()
         );
     }
 }

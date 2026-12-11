@@ -50,7 +50,7 @@ class CharacterAvatarRenderer(
 
     // first-person pov: always the local player, need to swap textures here too
 
-    override fun renderRightHand(
+    override fun submitRightHand(
         poseStack: PoseStack,
         submitNodeCollector: SubmitNodeCollector,
         lightCoords: Int,
@@ -59,13 +59,13 @@ class CharacterAvatarRenderer(
     ) {
         val override = overrideFor(Minecraft.getInstance().player)
         applyOverrideModel(override)
-        super.renderRightHand(
+        super.submitRightHand(
             poseStack, submitNodeCollector, lightCoords,
             override?.texture ?: skinTexture, hasSleeve,
         )
     }
 
-    override fun renderLeftHand(
+    override fun submitLeftHand(
         poseStack: PoseStack,
         submitNodeCollector: SubmitNodeCollector,
         lightCoords: Int,
@@ -74,7 +74,7 @@ class CharacterAvatarRenderer(
     ) {
         val override = overrideFor(Minecraft.getInstance().player)
         applyOverrideModel(override)
-        super.renderLeftHand(
+        super.submitLeftHand(
             poseStack, submitNodeCollector, lightCoords,
             override?.texture ?: skinTexture, hasSleeve,
         )

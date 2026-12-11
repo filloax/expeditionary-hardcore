@@ -14,13 +14,15 @@ import com.filloax.exphardcore.character.team.ServerTeamsData
 import com.filloax.exphardcore.config.exphardcoreConfig
 import com.filloax.exphardcore.expedition.ExpeditionMode
 import com.mojang.brigadier.CommandDispatcher
-import com.mojang.brigadier.arguments.StringArgumentType
+import net.minecraft.commands.arguments.StringArgument
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import net.minecraft.ChatFormatting
 import net.minecraft.commands.CommandBuildContext
+import net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands.*
-import net.minecraft.commands.SharedSuggestionProvider
+import net.minecraft.commands.suggestions.SuggestionContext
+import net.minecraft.commands.suggestions.SuggestionProviders
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.commands.arguments.IdentifierArgument
 import net.minecraft.core.BlockPos
@@ -60,13 +62,13 @@ object MainCommand {
                 .then(literal("name")
                     .then(literal("player")
                         .then(argument("player", EntityArgument.player())
-                            .then(argument("name", StringArgumentType.string())
-                                .executes { ctx -> setName(ctx.source, EntityArgument.getPlayer(ctx, "player"), StringArgumentType.getString(ctx, "name")) }
+                            .then(argument("name", StringArgument.string())
+                                .executes { ctx -> setName(ctx.source, EntityArgument.getPlayer(ctx, "player"), StringArgument.getString(ctx, "name")) }
                             )
                         )
                     )
-                    .then(argument("name", StringArgumentType.string())
-                        .executes { ctx -> setName(ctx.source, null, StringArgumentType.getString(ctx, "name")) }
+                    .then(argument("name", StringArgument.string())
+                        .executes { ctx -> setName(ctx.source, null, StringArgument.getString(ctx, "name")) }
                     )
                 )
                 .then(literal("info")
@@ -98,7 +100,7 @@ object MainCommand {
                     )
                     .then(literal("set")
                         .then(argument("quirk", IdentifierArgument.id())
-                            .suggests { _, builder -> SharedSuggestionProvider.suggestResource(LifeQuirksResolver.quirks.keys, builder) }
+                            .suggests(SuggestionProviders.serverOnly { _, _, builder -> SuggestionContext.suggestResource(LifeQuirksResolver.quirks.keys, builder) })
                             .then(literal("player")
                                 .then(argument("player", EntityArgument.player())
                                     .executes { ctx -> setQuirk(ctx.source, EntityArgument.getPlayer(ctx, "player"), IdentifierArgument.getId(ctx, "quirk")) }
@@ -125,7 +127,7 @@ object MainCommand {
                     )
                     .executes { ctx -> showQuirk(ctx.source, null) }
                 )
-                .then(teamSubcommand())
+                .apply { if (!ExpeditionaryHardcore.cydoniaMode) then(teamSubcommand()) }
         )
     }
 
@@ -153,7 +155,6 @@ object MainCommand {
     // Team play: invite/accept/decline/leave/disband/info. Hidden in cydonia mode (single automatic team).
     private fun teamSubcommand(): LiteralArgumentBuilder<CommandSourceStack> =
         literal("team")
-            .requires { !ExpeditionaryHardcore.cydoniaMode }
             .then(literal("invite")
                 .then(argument("player", EntityArgument.player())
                     .executes { ctx -> teamInvite(ctx.source, EntityArgument.getPlayer(ctx, "player")) }

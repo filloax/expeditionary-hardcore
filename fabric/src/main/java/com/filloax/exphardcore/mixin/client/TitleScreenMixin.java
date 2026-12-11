@@ -17,7 +17,7 @@ public abstract class TitleScreenMixin {
     private static final float CREDITS_SCALE = 0.5F;
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void expeditionaryhardcore$drawCydoniaCredits(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void expeditionaryhardcore$drawCydoniaCredits(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (!ExpeditionaryHardcore.cydoniaMode) return;
 
         Minecraft minecraft = Minecraft.getInstance();

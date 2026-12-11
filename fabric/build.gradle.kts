@@ -45,6 +45,7 @@ loom {
             // DH wants alt garbage collectors
             if (runWithDistantHorizons)
                 jvmArguments.add("-XX:+UseZGC")
+            systemProperties.put("devauth.enabled", "1")
             generateRunConfig = true
             runDirectory.set(project.layout.projectDirectory.dir("run/client"))
         }
@@ -128,7 +129,7 @@ dependencies {
 
 	// only for IDE testing
 	localRuntime(libs.modmenu)
-	localRuntime(libs.authme)
+	localRuntime(libs.devauth)
 	if (runWithDistantHorizons) {
 		// Fixes DH enabled setting being wonky when toggled via API, use base when released
 		localRuntime(files(rootProject.file("local/distanthorizons/DistantHorizons-fabric-3.3.5-dev-26.3.jar")))

@@ -5,12 +5,12 @@ import com.filloax.exphardcore.utils.id
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
-import net.minecraft.client.gui.screens.inventory.InventoryScreen
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget
 import net.minecraft.client.input.KeyEvent
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket
@@ -22,8 +22,6 @@ class CharacterCreationScreen(
     private lateinit var nameEdit: EditBox
     private lateinit var saveButton: Button
     private lateinit var cancelButton: Button
-    private var xMouse = 0f
-    private var yMouse = 0f
 
     // for the typewriter thing
     private var animating = false
@@ -88,7 +86,7 @@ class CharacterCreationScreen(
         animName = nameEdit.value
         animating = true
         animTick = 0
-        nameEdit.visible = false
+        nameEdit.isVisible = false
         nameEdit.isFocused = false
         saveButton.active = false
         cancelButton.active = false
@@ -110,11 +108,11 @@ class CharacterCreationScreen(
         return true
     }
 
-    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractBackground(graphics: GuiGraphicsExtractor) {
         // copied over from booksignscreen
-        super.extractBackground(graphics, mouseX, mouseY, partialTick)
+        super.extractBackground(graphics)
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             BACKGROUND_LOCATION,
             (this.width - 192) / 2,
             2,
@@ -131,25 +129,21 @@ class CharacterCreationScreen(
             val height = 90
             val entX0 = (this.width - width) / 2
             val entY0 = 80
-            val isStill = false
-            InventoryScreen.extractEntityInInventoryFollowsMouse(
+            EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                 graphics,
                 entX0,
                 entY0,
                 entX0 + width,
                 entY0 + height,
-                40,
+                40f,
                 0.0625f,
-                // look 3/4 left
-                if (isStill) entX0.toFloat() + width / 2 - 20 else xMouse,
-                if (isStill) entY0.toFloat() + height / 2 - 10 else yMouse,
                 it
             )
         }
     }
 
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick)
+    override fun extractRenderState(graphics: GuiGraphicsExtractor) {
+        super.extractRenderState(graphics)
         val xo = (this.width - 192) / 2
         centeredPageText(graphics, title.copy().withStyle(ChatFormatting.BOLD), xo, TITLE_Y)
         centeredPageText(graphics, LABEL, xo, LABEL_Y)
@@ -158,8 +152,6 @@ class CharacterCreationScreen(
             val shown = ((animTick - VANISH_TICKS) / TICKS_PER_CHAR).coerceIn(0, animName.length)
             centeredPageText(graphics, Component.literal(animName.substring(0, shown)), xo, NAME_Y + 2)
         }
-        xMouse = mouseX.toFloat()
-        yMouse = mouseY.toFloat()
     }
 
     private fun centeredPageText(graphics: GuiGraphicsExtractor, text: Component, xo: Int, y: Int) {
