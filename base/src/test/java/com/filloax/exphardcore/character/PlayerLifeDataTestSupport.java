@@ -27,6 +27,7 @@ public final class PlayerLifeDataTestSupport implements AutoCloseable {
 
     public PlayerLifeDataTestSupport stubCurrentLife(ServerPlayer player, PlayerLifeData life) {
         mocked.when(() -> PlayerLifeDataKt.getExpeditionLifeOrNull(player)).thenReturn(life);
+        mocked.when(() -> PlayerLifeDataKt.getExpeditionLife(player)).thenReturn(life);
         return this;
     }
 

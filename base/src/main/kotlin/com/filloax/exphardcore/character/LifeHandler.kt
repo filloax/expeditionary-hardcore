@@ -11,6 +11,7 @@ import com.filloax.exphardcore.item.*
 import com.filloax.exphardcore.network.ClientboundLifeSyncPacket
 import com.filloax.exphardcore.network.ClientboundRespawnedNewLifePacket
 import com.filloax.exphardcore.network.DATA_PLAYER_MODEL
+import com.filloax.exphardcore.utils.randomFor
 import com.filloax.fxlib.api.networking.sendPacket
 import com.filloax.fxlib.api.networking.setTrackedData
 import net.minecraft.ChatFormatting
@@ -24,6 +25,7 @@ import net.minecraft.world.clock.ClockTimeMarkers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.WrittenBookContent
 import java.util.*
+import kotlin.math.ceil
 
 object LifeHandler {
     @JvmStatic
@@ -117,19 +119,22 @@ object LifeHandler {
         }
     }
 
-    private fun clearItemsBeforeDeathDrop(player: ServerPlayer) {
+    internal fun clearItemsBeforeDeathDrop(player: ServerPlayer) {
         if (exphardcoreConfig.dropItemsOnDeath) return
 
         val inventory = player.inventory
-        for (slot in 0 until inventory.containerSize) {
+        val fullSlots = (0 until inventory.containerSize).filter { slot ->
             val stack = inventory.getItem(slot)
-            if (
-                !stack.`is`(ExpeditionaryHardcoreItems.EXPEDITIONERS_LOGBOOK)
+            !stack.isEmpty
+                && !stack.`is`(ExpeditionaryHardcoreItems.EXPEDITIONERS_LOGBOOK)
                 && !stack.`is`(ExpeditionaryHardcoreItems.SIGNED_EXPEDITIONERS_LOGBOOK)
-            ) {
-                inventory.removeItemNoUpdate(slot)
-            }
         }
+
+        val lastLife = player.getExpeditionLife()
+        val random = randomFor(lastLife.id, 25)
+
+        val amountToRemove = ceil(fullSlots.size * exphardcoreConfig.removeItemsPercent.coerceIn(0, 100) / 100f).toInt()
+        fullSlots.shuffled(random).take(amountToRemove).forEach(inventory::removeItemNoUpdate)
     }
 
     private fun trySetDay(player: ServerPlayer) {

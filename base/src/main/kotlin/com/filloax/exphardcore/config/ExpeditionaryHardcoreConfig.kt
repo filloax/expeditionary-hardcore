@@ -37,10 +37,20 @@ class ExpeditionaryHardcoreConfig {
     @TickBox
     var resetEnderChest = true
 
-    @SerialEntry(comment = "Drop player items on death as normal (false=delete everything except book)")
+    @SerialEntry(comment = "Drop player items on death as normal (false=delete amount specified in removeItemsPercent except book)")
     @AutoGen(category = MAIN)
     @TickBox
     var dropItemsOnDeath = true
+
+    @SerialEntry(comment = "Percentage of items to remove if dropItemsOnDeath=false")
+    @AutoGen(category = MAIN)
+    @IntField
+    var removeItemsPercent: Int = 33
+
+//    @SerialEntry(comment = "Replace some items with trash if dropItemsOnDeath=false (metal->nugget, etc.)")
+//    @AutoGen(category = MAIN)
+//    @TickBox
+//    var removeItemsReplaceTrash = true
 
     @SerialEntry(comment = "Set time to day on respawn with new character (only SSP/if only player in server)")
     @AutoGen(category = MAIN)

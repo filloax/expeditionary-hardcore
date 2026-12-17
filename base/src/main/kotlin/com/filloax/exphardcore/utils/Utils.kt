@@ -3,6 +3,8 @@ package com.filloax.exphardcore.utils
 import com.filloax.exphardcore.ExpeditionaryHardcore
 import net.minecraft.resources.Identifier
 import java.util.Properties
+import java.util.UUID
+import kotlin.random.Random
 
 fun id(str: String): Identifier {
     return Identifier.fromNamespaceAndPath(ExpeditionaryHardcore.MOD_ID, str)
@@ -21,3 +23,6 @@ fun loadPropertiesFile(fileName: String): Map<String, String> {
 
     return properties.stringPropertyNames().associateWith { properties.getProperty(it) }
 }
+
+fun randomFor(id: UUID, salt: Long = 0): Random =
+    Random(id.mostSignificantBits xor id.leastSignificantBits xor salt)

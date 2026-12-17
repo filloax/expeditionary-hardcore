@@ -10,6 +10,7 @@ import com.filloax.fxlib.api.json.UUIDSerializer
 import com.filloax.fxlib.api.networking.sendPacket
 import com.filloax.fxlib.api.savedata.FxSavedData
 import com.filloax.exphardcore.utils.id
+import com.filloax.exphardcore.utils.randomFor
 import com.filloax.fxlib.api.json.IdentifierSerializer
 import com.filloax.fxlib.api.json.IntToBooleanSerializer
 import com.mojang.serialization.Codec
@@ -80,9 +81,6 @@ data class PlayerLifeData(
     fun random(salt: Long = 0): Random = randomFor(id, salt)
 
     companion object {
-        fun randomFor(id: UUID, salt: Long = 0): Random =
-            Random(id.mostSignificantBits xor id.leastSignificantBits xor salt)
-
         fun getCurrentForPlayer(player: ServerPlayer): PlayerLifeData {
             val data = ServerAllPlayersLifeData.get(player.level().server)
             val allLives = data.playerData.getOrPut(player.uuid) { mutableListOf() }
