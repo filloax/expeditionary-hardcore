@@ -100,7 +100,7 @@ class RespawnPositionProvider(
     override fun getRespawnPosition(): BlockPos? {
         val respawnSearchCenter = getCenterPos()
         val range = config.respawnRadiusMax - config.respawnRadiusMin
-        val radius = getRadius(range, config.respawnDistributionMidpoint - config.respawnRadiusMin)
+        val radius = config.respawnRadiusMin + getRadius(range, config.respawnDistributionMidpoint - config.respawnRadiusMin)
         val angle = random.nextDouble(2.0 * Math.PI)
         val dx = (radius * Mth.cos(angle)).toInt()
         val dz = (radius * Mth.sin(angle)).toInt()
@@ -277,9 +277,8 @@ class RespawnPositionConditionsProvider(
         if (config.avoidOceans && isOcean(pos)) return false
 
         val lastRespawn = player.getExpeditionLifeOrNull()?.spawnPoint
-        val lastRespawnDistance = lastRespawn?.distSqr(pos) ?: Double.MAX_VALUE
 
-        return lastRespawnDistance > config.minDistanceFromLastRespawn
+        return !(lastRespawn?.closerThan(pos, config.minDistanceFromLastRespawn.toDouble()) ?: false)
     }
 
     private fun isOcean(pos: BlockPos): Boolean {
