@@ -37,17 +37,17 @@ class ExpeditionaryHardcoreConfig {
     @TickBox
     var resetEnderChest = true
 
-    @SerialEntry(comment = "Drop player items on death as normal (false=delete amount specified in removeItemsPercent except book)")
+    @SerialEntry(comment = "Delete the amount of items specified in removeItemsPercent on death, except the logbook (false=drop as normal)")
     @AutoGen(category = MAIN)
     @TickBox
-    var dropItemsOnDeath = true
+    var deleteItemsOnDeath = true
 
-    @SerialEntry(comment = "Percentage of items to remove if dropItemsOnDeath=false")
+    @SerialEntry(comment = "Percentage of items to remove if deleteItemsOnDeath=true")
     @AutoGen(category = MAIN)
     @IntField
     var removeItemsPercent: Int = 33
 
-//    @SerialEntry(comment = "Replace some items with trash if dropItemsOnDeath=false (metal->nugget, etc.)")
+//    @SerialEntry(comment = "Replace some items with trash if deleteItemsOnDeath=true (metal->nugget, etc.)")
 //    @AutoGen(category = MAIN)
 //    @TickBox
 //    var removeItemsReplaceTrash = true
@@ -144,8 +144,8 @@ class ExpeditionaryHardcoreConfig {
     //#endregion
 
     companion object {
-        // Bump when changing the file layout (shouldn't happen unless we change config library again)
-        const val CONFIG_VERSION = 1
+        // Bump when changing the file layout, adding a step in ConfigMigrations.main
+        const val CONFIG_VERSION = 2
         private const val MAIN = "main"
         private const val RESPAWN = "respawn"
         private const val MULTIPLAYER = "multiplayer"

@@ -39,20 +39,20 @@ class RemoveItemsOnDeathTest {
     }
 
     private lateinit var lifeDataSupport: PlayerLifeDataTestSupport
-    private var savedDropItems = true
+    private var savedDeleteItems = false
     private var savedPercent = 0
 
     @BeforeEach
     fun setUp() {
         lifeDataSupport = PlayerLifeDataTestSupport.install()
-        savedDropItems = exphardcoreConfig.dropItemsOnDeath
+        savedDeleteItems = exphardcoreConfig.deleteItemsOnDeath
         savedPercent = exphardcoreConfig.removeItemsPercent
-        exphardcoreConfig.dropItemsOnDeath = false
+        exphardcoreConfig.deleteItemsOnDeath = true
     }
 
     @AfterEach
     fun tearDown() {
-        exphardcoreConfig.dropItemsOnDeath = savedDropItems
+        exphardcoreConfig.deleteItemsOnDeath = savedDeleteItems
         exphardcoreConfig.removeItemsPercent = savedPercent
         lifeDataSupport.close()
     }
@@ -151,8 +151,8 @@ class RemoveItemsOnDeathTest {
     }
 
     @Test
-    fun `nothing removed when dropItemsOnDeath is enabled`() {
-        exphardcoreConfig.dropItemsOnDeath = true
+    fun `nothing removed when deleteItemsOnDeath is disabled`() {
+        exphardcoreConfig.deleteItemsOnDeath = false
         exphardcoreConfig.removeItemsPercent = 100
         val p = TestPlayer(10)
         p.die()

@@ -5,7 +5,6 @@ import com.filloax.fxlib.api.config.configMigrator
 import com.filloax.fxlib.api.config.flattenObject
 import java.nio.file.Path
 
-// Ports old config files pre-yacl
 object ConfigMigrations {
     const val MAIN_FILE = "exphardcore.json5"
     const val CYDONIA_FILE = "exphardcore_cydonia.json5"
@@ -14,6 +13,7 @@ object ConfigMigrations {
     private val ENUM_FIELDS = listOf("respawnCenter", "respawnDistribution")
 
     val main = configMigrator {
+        // 0 -> 1: Resourceful Config -> YACL
         step { json ->
             json.remove(RC_VERSION_KEY)
             // rconfig supported subobjects, yacl nope
@@ -24,9 +24,17 @@ object ConfigMigrations {
                 json.get(key)?.let { json.addProperty(key, it.asString.uppercase()) }
             }
         }
+        // 1 -> 2: dropItemsOnDeath -> deleteItemsOnDeath
+        step { json ->
+            json.remove("dropItemsOnDeath")?.takeUnless { it.isJsonNull }?.let {
+                ExpeditionaryHardcore.LOGGER.warn("dropItemsOnDeath is deprecated, changing to deleteItemsOnDeath")
+                json.addProperty("deleteItemsOnDeath", !it.asBoolean)
+            }
+        }
     }
 
     val cydonia = configMigrator {
+        // 0 -> 1: Resourceful Config -> YACL
         step { json -> json.remove(RC_VERSION_KEY) }
     }
 

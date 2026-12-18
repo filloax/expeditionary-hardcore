@@ -120,7 +120,7 @@ object LifeHandler {
     }
 
     internal fun clearItemsBeforeDeathDrop(player: ServerPlayer) {
-        if (exphardcoreConfig.dropItemsOnDeath) return
+        if (!exphardcoreConfig.deleteItemsOnDeath) return
 
         val inventory = player.inventory
         val fullSlots = (0 until inventory.containerSize).filter { slot ->

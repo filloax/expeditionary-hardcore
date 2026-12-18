@@ -67,7 +67,7 @@ class ConfigMigrationsTest {
         assertTrue(ConfigMigrations.migrateAll(dir))
 
         val json = read(ConfigMigrations.MAIN_FILE)
-        assertEquals(1, json["configVersion"].asInt)
+        assertEquals(ExpeditionaryHardcoreConfig.CONFIG_VERSION, json["configVersion"].asInt)
         assertFalse(json.has("rconfig:version"))
         assertFalse(json.has("respawn"))
         assertFalse(json.has("multiplayer"))
@@ -123,6 +123,38 @@ class ConfigMigrationsTest {
         assertEquals("Cydonia", config.mainPlayer)
         assertFalse(config.sendInfoToApibalego)
         assertEquals(CydoniaModeConfig.CONFIG_VERSION, config.configVersion)
+    }
+
+    private fun v1File(dropItemsOnDeath: String?) = JsonObject().apply {
+        addProperty("configVersion", 1)
+        addProperty("allowChangingName", true)
+        dropItemsOnDeath?.let { add("dropItemsOnDeath", JsonParser.parseString(it)) }
+    }.toString()
+
+    @Test
+    fun `v1 dropItemsOnDeath is inverted into deleteItemsOnDeath`() {
+        Files.writeString(dir.resolve(ConfigMigrations.MAIN_FILE), v1File("false"))
+
+        assertTrue(ConfigMigrations.migrateAll(dir))
+
+        val json = read(ConfigMigrations.MAIN_FILE)
+        assertEquals(ExpeditionaryHardcoreConfig.CONFIG_VERSION, json["configVersion"].asInt)
+        assertFalse(json.has("dropItemsOnDeath"))
+        assertTrue(json["deleteItemsOnDeath"].asBoolean)
+        assertTrue(json["allowChangingName"].asBoolean)
+    }
+
+    @Test
+    fun `v1 without dropItemsOnDeath keeps default deleteItemsOnDeath`() {
+        Files.writeString(dir.resolve(ConfigMigrations.MAIN_FILE), v1File(null))
+        assertTrue(ConfigMigrations.migrateAll(dir))
+        assertFalse(read(ConfigMigrations.MAIN_FILE).has("deleteItemsOnDeath"))
+
+        Files.writeString(dir.resolve(ConfigMigrations.MAIN_FILE), v1File("null"))
+        assertTrue(ConfigMigrations.migrateAll(dir))
+        val json = read(ConfigMigrations.MAIN_FILE)
+        assertFalse(json.has("dropItemsOnDeath"))
+        assertFalse(json.has("deleteItemsOnDeath"))
     }
 
     @Test
