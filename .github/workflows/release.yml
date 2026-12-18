@@ -294,13 +294,15 @@ jobs:
 
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@417ae3ccd767c252f5661f1ace9f835f9654f2b5
+      with:
+        # apparently cache only caches on default branch
+        cache-read-only: false
 
     - name: Build with Gradle
-      run: ./gradlew build
+      run: ./gradlew build --build-cache
       env:
         GRADLE_OPTS: "-Djava.net.preferIPv4Stack=true"
 
-    # Copied out before the cydonia build, which overwrites build/libs
     - name: Collect jars
       run: |
         for m in base fabric neoforge; do
@@ -308,16 +310,58 @@ jobs:
           cp $m/build/libs/*.jar "out/$m/"
         done
 
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: release-${{ matrix.entry.mc }}
+        path: out/
+
+  build-cydonia:
+    name: Build Cydonia (${{ matrix.entry.mc }})
+    needs: setup
+    if: needs.setup.outputs.github == 'true' && (needs.setup.outputs.fabric == 'true' || needs.setup.outputs.neoforge == 'true')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ${{ fromJson(needs.setup.outputs.matrix) }}
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ matrix.entry.sha }}
+
+    - name: Read Java version
+      id: meta
+      run: |
+        JAVA=$(sed -n 's/^[[:space:]]*javaVersion[[:space:]]*=[[:space:]]*\([^[:space:]]*\).*/\1/p' gradle.properties)
+        echo "java_version=$JAVA" >> "$GITHUB_OUTPUT"
+
+    - name: Set up JDK
+      uses: actions/setup-java@v4
+      with:
+        java-version: ${{ steps.meta.outputs.java_version }}
+        distribution: 'temurin'
+
+    - name: Make Gradle Wrapper Executable
+      run: chmod +x ./gradlew
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@417ae3ccd767c252f5661f1ace9f835f9654f2b5
+      with:
+        cache-read-only: false
+
     - name: Build with Gradle (Cydonia mode)
-      if: needs.setup.outputs.github == 'true' && (needs.setup.outputs.fabric == 'true' || needs.setup.outputs.neoforge == 'true')
       env:
         GRADLE_OPTS: "-Djava.net.preferIPv4Stack=true"
         LOADERS: ${{ needs.setup.outputs.fabric == 'true' && 'fabric' || '' }} ${{ needs.setup.outputs.neoforge == 'true' && 'neoforge' || '' }}
       run: |
         TASKS=""
-        for l in $LOADERS; do TASKS="$TASKS $l:build"; done
+        for l in $LOADERS; do TASKS="$TASKS $l:assemble"; done
         # shellcheck disable=SC2086
-        ./gradlew $TASKS -PcydoniaMode=true
+        ./gradlew $TASKS -PcydoniaMode=true --build-cache
         mkdir -p out/cydonia
         for l in $LOADERS; do for f in "$l"/build/libs/*.jar; do
           case "$f" in *-sources.jar|*-dev.jar|*-javadoc.jar) continue;; esac
@@ -328,13 +372,13 @@ jobs:
     - name: Upload build artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: release-${{ matrix.entry.mc }}
-        path: out/
+        name: release-cydonia-${{ matrix.entry.mc }}
+        path: out/cydonia/
 
   release-github:
     name: Release GitHub (${{ matrix.entry.mc }})
-    needs: [setup, build]
-    if: always() && needs.setup.outputs.github == 'true' && (needs.setup.outputs.base == 'true' || needs.setup.outputs.fabric == 'true' || needs.setup.outputs.neoforge == 'true')
+    needs: [setup, build, build-cydonia]
+    if: always() && needs.setup.outputs.github == 'true' && needs.build-cydonia.result != 'failure' && (needs.setup.outputs.base == 'true' || needs.setup.outputs.fabric == 'true' || needs.setup.outputs.neoforge == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -348,6 +392,13 @@ jobs:
       uses: actions/download-artifact@v4
       with:
         name: release-${{ matrix.entry.mc }}
+
+    - name: Download Cydonia build artifacts
+      if: needs.build-cydonia.result == 'success'
+      uses: actions/download-artifact@v4
+      with:
+        name: release-cydonia-${{ matrix.entry.mc }}
+        path: cydonia
 
     - name: Read metadata
       id: meta
