@@ -1,5 +1,6 @@
 package com.filloax.exphardcore.client
 
+import com.filloax.exphardcore.ExpeditionaryHardcore
 import com.filloax.exphardcore.config.exphardcoreConfig
 import net.minecraft.SharedConstants
 import net.minecraft.client.Minecraft
@@ -38,5 +39,10 @@ object DeathScreenHelpers {
     @JvmStatic
     fun hasFinishedLives(): Boolean {
         return clientExpeditionMode && clientPlayerData?.isLastLife == true
+    }
+
+    @JvmStatic
+    fun shouldDisableSpectate(): Boolean {
+        return ExpeditionaryHardcore.cydoniaMode && hasFinishedLives()
     }
 }
