@@ -1,0 +1,10 @@
+{
+  "disc_sono_ancora_viva": {
+    "sounds": [
+      {
+        "name": "exphardcore:sonoviva",
+        "stream": true
+      }
+    ]
+  }
+}

@@ -12,4 +12,4 @@
 
 ### low prio
 
-- [ ] music disc: Sono Ancora Viva - vongolao
+- [x] music disc: Sono Ancora Viva - vongolao

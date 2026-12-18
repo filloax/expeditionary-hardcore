@@ -7,6 +7,7 @@ import com.filloax.exphardcore.character.PlayerModelDefinitions
 import com.filloax.exphardcore.character.quirk.LifeQuirkDefinitions
 import com.filloax.exphardcore.effect.ExpeditionaryHardcoreMobEffects
 import com.filloax.exphardcore.expedition.ExpeditionGameRules
+import com.filloax.exphardcore.sound.ExpeditionaryHardcoreSounds
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader
@@ -31,6 +32,9 @@ object ExpeditionaryHardcoreFabric : ModInitializer, ExpeditionaryHardcore() {
             Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, id, value)
         }
         ExpeditionGameRules.register { id, rule -> Registry.register(BuiltInRegistries.GAME_RULE, id, rule) }
+        ExpeditionaryHardcoreSounds.registerSoundEvents { id, value ->
+            Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, id, value)
+        }
     }
 
     override fun initItemGroups() {

@@ -9,6 +9,9 @@
   "item.exphardcore.signed_expeditioner_logbook": "Expeditioner's Logbook (Finished)",
   "item.exphardcore.signed_expeditioner_logbook.lost": "Lost Logbook",
 
+  "item.exphardcore.disc_sono_ancora_viva": "§dMusic Disc",
+  "jukebox_song.exphardcore.sono_ancora_viva": "Vongola - Sono Ancora Viva",
+
   "exphardcore.deathScreen.respawn": "New character",
   "exphardcore.deathScreen.lifeDuration.days": "Survived %s days",
   "exphardcore.deathScreen.lifeDuration.hours": "Survived %s hours",

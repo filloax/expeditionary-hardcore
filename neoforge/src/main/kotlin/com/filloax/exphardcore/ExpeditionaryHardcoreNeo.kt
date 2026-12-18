@@ -9,6 +9,7 @@ import com.filloax.exphardcore.item.ExpeditionaryHardcoreItems
 import com.filloax.exphardcore.character.PlayerModelDefinitions
 import com.filloax.exphardcore.character.quirk.LifeQuirkDefinitions
 import com.filloax.exphardcore.effect.ExpeditionaryHardcoreMobEffects
+import com.filloax.exphardcore.sound.ExpeditionaryHardcoreSounds
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.Identifier
@@ -105,6 +106,11 @@ object ExpeditionaryHardcoreNeo : ExpeditionaryHardcore() {
                 }
             }
             ev.register(Registries.GAME_RULE) { helper -> ExpeditionGameRules.register(helper::register) }
+            ev.register(Registries.SOUND_EVENT) { _ ->
+                ExpeditionaryHardcoreSounds.registerSoundEvents { id, value ->
+                    Registry.registerForHolder(ev.getRegistry(Registries.SOUND_EVENT)!!, id, value)
+                }
+            }
         }
     }
 }

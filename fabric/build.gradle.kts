@@ -66,6 +66,7 @@ loom {
             systemProperties.put("fabric-api.datagen", "")
             systemProperties.put("fabric-api.datagen.output-dir", file("../base/src/generated/resources").absolutePath)
             systemProperties.put("fabric-api.datagen.modid", modid)
+            systemProperties.put("exphardcore.datagen.standard-output-dir", file("../base/src/standard/resources").absolutePath)
 
             runDirectory.set(layout.projectDirectory.dir("build/datagen"))
         }

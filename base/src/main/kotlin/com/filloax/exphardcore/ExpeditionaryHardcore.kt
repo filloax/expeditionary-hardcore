@@ -27,6 +27,9 @@ abstract class ExpeditionaryHardcore {
 
         @JvmField
         val cydoniaMode: Boolean = loadPropertiesFile("cydonia.properties")["cydoniaMode"]!!.toBoolean()
+
+        @JvmField
+        val isDatagen: Boolean = System.getProperty("fabric-api.datagen") != null
     }
 
     fun initialize() {
