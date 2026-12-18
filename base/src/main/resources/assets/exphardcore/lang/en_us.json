@@ -103,6 +103,8 @@
   "yacl3.config.exphardcore:config.category.respawn": "Respawn",
   "yacl3.config.exphardcore:config.category.multiplayer": "Multiplayer",
   "yacl3.config.exphardcore:cydonia_config.category.cydonia": "Cydonia mode",
+  "yacl3.config.exphardcore:config.maxLives": "Max lives",
+  "yacl3.config.exphardcore:config.maxLives.desc": "Max number of lives, after which game over. 0=infinite",
   "yacl3.config.exphardcore:config.allowChangingName": "Allow changing name",
   "yacl3.config.exphardcore:config.allowChangingName.desc": "Allow players to change their character name after creation",
   "yacl3.config.exphardcore:config.preventLogbookDrop": "Prevent logbook drop",

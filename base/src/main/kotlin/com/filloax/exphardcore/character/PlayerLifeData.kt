@@ -2,6 +2,7 @@ package com.filloax.exphardcore.character
 
 import com.filloax.exphardcore.ExpeditionaryHardcore
 import com.filloax.exphardcore.PERSISTENT_DATA_PLAYER_LIVES
+import com.filloax.exphardcore.character.LifeHandler.isLastExpeditionLife
 import com.filloax.exphardcore.character.quirk.LifeQuirkClientInfo
 import com.filloax.exphardcore.network.ClientboundLifeSyncPacket
 import com.filloax.fxlib.api.codec.codec
@@ -33,7 +34,9 @@ fun ServerPlayer.getAllExpeditionLives() = PlayerLifeData.getAllLives(this)
 // Call whenever PlayerLifeData changes server-side, so the client never has to ask on demand
 fun ServerPlayer.syncExpeditionLife() {
     val life = getExpeditionLifeOrNull()
-    sendPacket(ClientboundLifeSyncPacket(life))
+    val isLastLife = isLastExpeditionLife()
+    // TODO max lives
+    sendPacket(ClientboundLifeSyncPacket(life, isLastLife = isLastLife))
 }
 
 /**

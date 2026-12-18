@@ -20,7 +20,7 @@ object DeathScreenHelpers {
     @JvmStatic
     fun addDeathScreenText(consumer: Consumer<MutableComponent>) {
         if (clientExpeditionMode && exphardcoreConfig.statsOnDeathScreen) {
-            val life = clientPlayerLifeData ?: return
+            val life = clientPlayerData?.lifeData ?: return
             val spawnTime = life.spawnGameTime ?: return
             val endTime = life.deathGameTime ?: Minecraft.getInstance().level?.gameTime ?: return
             val ticks = (endTime - spawnTime).coerceAtLeast(0)
@@ -33,5 +33,10 @@ object DeathScreenHelpers {
             }
             consumer.accept(text)
         }
+    }
+
+    @JvmStatic
+    fun hasFinishedLives(): Boolean {
+        return clientExpeditionMode && clientPlayerData?.isLastLife == true
     }
 }

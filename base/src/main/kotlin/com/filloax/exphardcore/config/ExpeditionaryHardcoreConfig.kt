@@ -12,6 +12,11 @@ class ExpeditionaryHardcoreConfig {
     @SerialEntry(comment = "Config format version, do not change")
     var configVersion = CONFIG_VERSION
 
+    @SerialEntry(comment = "Max number of lives, after which game over. 0=infinite")
+    @AutoGen(category = MAIN)
+    @IntField
+    var maxLives = 15
+
     @SerialEntry(comment = "Allow players to change their character name after creation")
     @AutoGen(category = MAIN)
     @TickBox

@@ -89,6 +89,32 @@ object LifeHandler {
         ApibalegoInfoSender.onSaveCharacter(this, currentLife)
     }
 
+    fun ServerPlayer.isLastExpeditionLife(): Boolean {
+        // TODO apibalego integration and override
+        val maxLives = exphardcoreConfig.maxLives
+        if (maxLives <= 0) {
+            return false
+        }
+
+        return getAllExpeditionLives().size >= maxLives
+    }
+
+    fun playerInit(player: ServerPlayer) {
+        ExpeditionMode.instance.syncToClient(player)
+        if (!ExpeditionMode.enabled) return
+
+        if (player.getAllExpeditionLives().isEmpty()) {
+            if (tryMigrateSingleplayerLives(player)) {
+                player.refreshExpeditionData()
+            } else {
+                ExpeditionaryHardcore.LOGGER.info("Player {} joined with no lives, initialize", player)
+                newLife(player, player.blockPosition())
+            }
+        } else {
+            player.refreshExpeditionData()
+        }
+    }
+
     @JvmStatic
     fun onPlayerDeath(player: ServerPlayer) {
         recordDeathPoint(player)
@@ -149,22 +175,6 @@ object LifeHandler {
             server.overworld().dimensionType().defaultClock().ifPresent { clock ->
                 server.clockManager().moveToTimeMarker(clock, ClockTimeMarkers.DAY)
             }
-        }
-    }
-
-    fun playerInit(player: ServerPlayer) {
-        ExpeditionMode.instance.syncToClient(player)
-        if (!ExpeditionMode.enabled) return
-
-        if (player.getAllExpeditionLives().isEmpty()) {
-            if (tryMigrateSingleplayerLives(player)) {
-                player.refreshExpeditionData()
-            } else {
-                ExpeditionaryHardcore.LOGGER.info("Player {} joined with no lives, initialize", player)
-                newLife(player, player.blockPosition())
-            }
-        } else {
-            player.refreshExpeditionData()
         }
     }
 
@@ -283,6 +293,6 @@ fun ServerPlayer.applyExpeditionState() {
 
 fun ServerPlayer.clearExpeditionData() {
     customName = null
-    sendPacket(ClientboundLifeSyncPacket(null))
+    sendPacket(ClientboundLifeSyncPacket(null, isLastLife = false))
     setTrackedData(DATA_PLAYER_MODEL, Optional.empty<Identifier>(), includeSelf = true)
 }

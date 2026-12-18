@@ -77,7 +77,7 @@ object QuirkGfx {
 
     private fun quirkInfoFor(effect: MobEffectInstance?): LifeQuirkClientInfo? {
         if (effect == null || effect.effect != ExpeditionaryHardcoreMobEffects.LIFE_QUIRK) return null
-        return clientPlayerLifeData?.quirk
+        return clientPlayerData?.lifeData?.quirk
     }
 
 

@@ -2,7 +2,8 @@ package com.filloax.exphardcore.mixin.client;
 
 import com.filloax.exphardcore.item.ExpeditionaryHardcoreDataComponents;
 import com.filloax.exphardcore.character.PlayerLifeData;
-import com.filloax.exphardcore.client.ClientPlayerLifeDataKt;
+import com.filloax.exphardcore.client.ClientPlayerDataKt;
+import com.filloax.exphardcore.client.ClientPlayerData;
 import com.filloax.exphardcore.item.ExpeditionersLogbookItem;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -23,7 +24,8 @@ public class CuboidItemModelWrapperMixin {
     private boolean exphardcore$wrapHasSpecialAnimatedTexture(ItemStack item, Operation<Boolean> original) {
         if (item.getItem() instanceof ExpeditionersLogbookItem
                 && item.get(ExpeditionaryHardcoreDataComponents.LOGBOOK_OWNER) == null) {
-            PlayerLifeData clientLife = ClientPlayerLifeDataKt.getClientPlayerLifeData();
+            ClientPlayerData clientData = ClientPlayerDataKt.getClientPlayerData();
+            PlayerLifeData clientLife = clientData != null ? clientData.getLifeData() : null;
             if (clientLife == null || !clientLife.getDidCreation()) {
                 return true;
             }

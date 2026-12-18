@@ -100,6 +100,8 @@
   "yacl3.config.exphardcore:config.category.respawn": "Respawn",
   "yacl3.config.exphardcore:config.category.multiplayer": "Multigiocatore",
   "yacl3.config.exphardcore:cydonia_config.category.cydonia": "Modalità Cydonia",
+  "yacl3.config.exphardcore:config.maxLives": "Vite massime",
+  "yacl3.config.exphardcore:config.maxLives.desc": "Numero massimo di vite, dopo le quali game over. 0=infinite",
   "yacl3.config.exphardcore:config.allowChangingName": "Permetti di cambiare nome",
   "yacl3.config.exphardcore:config.allowChangingName.desc": "Permetti ai giocatori di cambiare il nome del personaggio dopo la creazione",
   "yacl3.config.exphardcore:config.preventLogbookDrop": "Impedisci di gettare il diario",
