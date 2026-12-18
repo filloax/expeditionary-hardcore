@@ -1,0 +1,438 @@
+# Trigger by pushing a commit to `release` with message:
+#   "release: 26.3 26.4"                  -> dev/26.3 and dev/26.4, all targets and loaders
+#   "release(modrinth,curseforge): 26.3"  -> only those targets
+#   "release[fabric]: 26.3"               -> only those loaders/jars (base, fabric, neoforge)
+#   "release(modrinth)[neoforge]: 26.3"   -> both
+#   "release: 26.4@some-branch"           -> build an arbitrary ref as MC 26.4
+# or: gh workflow run release.yml --ref release -f versions="26.3 26.4" [-f targets=github] [-f loaders=fabric]
+#
+# Optional per-branch stuff (in the released branch, not here):
+#   .github/release/footer.md          appended to the GitHub release body
+#   .github/release/deps-fabric.txt    mc-publish dependencies for fabric
+#   .github/release/deps-neoforge.txt  mc-publish dependencies for neoforge
+name: Release
+
+env:
+  CURSEFORGE_ID: "1752909"
+  MODRINTH_ID: "8uiyKEyO"
+  REF_PREFIX: "dev/"
+  ALL_TARGETS: "github curseforge modrinth"
+  ALL_LOADERS: "base fabric neoforge"
+
+on:
+  push:
+    branches:
+      - release
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: "MC versions, space/comma separated. 'X' = dev/X, 'X@ref' = any ref (branch, commit, etc)"
+        required: true
+        type: string
+      targets:
+        description: "Targets (github, curseforge, modrinth), all if empty"
+        required: false
+        type: string
+        default: ""
+      loaders:
+        description: "Loaders/jars (base, fabric, neoforge), all if empty"
+        required: false
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      versions:
+        required: true
+        type: string
+      targets:
+        required: false
+        type: string
+        default: ""
+      loaders:
+        required: false
+        type: string
+        default: ""
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    if: inputs.versions != '' || startsWith(github.event.head_commit.message, 'release:') || startsWith(github.event.head_commit.message, 'release(') || startsWith(github.event.head_commit.message, 'release[')
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.parse.outputs.matrix }}
+      latest_mc: ${{ steps.latest.outputs.mc }}
+      github: ${{ steps.parse.outputs.github }}
+      curseforge: ${{ steps.parse.outputs.curseforge }}
+      modrinth: ${{ steps.parse.outputs.modrinth }}
+      base: ${{ steps.parse.outputs.base }}
+      fabric: ${{ steps.parse.outputs.fabric }}
+      neoforge: ${{ steps.parse.outputs.neoforge }}
+      platforms: ${{ steps.parse.outputs.platforms }}
+
+    steps:
+    - name: Parse request
+      id: parse
+      env:
+        COMMIT_MSG: ${{ github.event.head_commit.message }}
+        IN_VERSIONS: ${{ inputs.versions }}
+        IN_TARGETS: ${{ inputs.targets }}
+        IN_LOADERS: ${{ inputs.loaders }}
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+      shell: python
+      run: |
+        import json, os, re, subprocess, sys
+
+        def fail(msg):
+            print(f"::error::{msg}")
+            sys.exit(1)
+
+        # inputs win so a workflow_call ignores the commit message
+        if not os.environ["IN_VERSIONS"].strip():
+            first_line = os.environ["COMMIT_MSG"].splitlines()[0]
+            m = re.match(r"^release(?:\(([^)]*)\))?(?:\[([^\]]*)\])?:\s*(.+)$", first_line)
+            if not m:
+                fail(f"Bad release commit message: '{first_line}' (expected 'release(targets)[loaders]: versions')")
+            targets_raw, loaders_raw, versions_raw = m.group(1) or "", m.group(2) or "", m.group(3)
+        else:
+            targets_raw, loaders_raw, versions_raw = os.environ["IN_TARGETS"], os.environ["IN_LOADERS"], os.environ["IN_VERSIONS"]
+
+        def parse_list(raw, env_key, what):
+            valid = os.environ[env_key].split()
+            items = [t for t in re.split(r"[\s,]+", raw) if t] or valid
+            for t in items:
+                if t not in valid:
+                    fail(f"Unknown release {what} '{t}' (valid: {' '.join(valid)})")
+            return valid, items
+
+        all_targets, targets = parse_list(targets_raw, "ALL_TARGETS", "target")
+        all_loaders, loaders = parse_list(loaders_raw, "ALL_LOADERS", "loader")
+
+        entries = []
+        for spec in (s for s in re.split(r"[\s,]+", versions_raw) if s):
+            mc, _, ref = spec.partition("@")
+            ref = ref or os.environ["REF_PREFIX"] + mc
+            if any(e["mc"] == mc for e in entries):
+                fail(f"Version {mc} requested twice")
+            check = subprocess.run(
+                ["gh", "api", f"repos/{os.environ['REPO']}/commits/{ref}", "-q", ".sha"],
+                capture_output=True, text=True,
+            )
+            if check.returncode != 0:
+                fail(f"Ref '{ref}' (for {mc}) not found")
+            entries.append({"mc": mc, "ref": ref, "sha": check.stdout.strip()})
+        if not entries:
+            fail("No versions given")
+
+        with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+            out.write(f"matrix={json.dumps(entries)}\n")
+            for t in all_targets:
+                out.write(f"{t}={'true' if t in targets else 'false'}\n")
+            for t in all_loaders:
+                out.write(f"{t}={'true' if t in loaders else 'false'}\n")
+            out.write(f"platforms={json.dumps([l for l in loaders if l != 'base'])}\n")
+
+        print("Targets:", " ".join(targets), "| Loaders:", " ".join(loaders))
+        for e in entries:
+            print(f"  {e['mc']}: {e['ref']} @ {e['sha'][:10]}")
+
+    # Highest MC among all dev branches, so releasing an older version later
+    # does not mark it as latest on GitHub
+    - name: Find latest MC version
+      id: latest
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+      run: |
+        LATEST=$(gh api "repos/$REPO/branches" --paginate -q '.[].name' \
+          | sed -n "s|^${REF_PREFIX}||p" | sort -V | tail -n1)
+        echo "mc=$LATEST" >> "$GITHUB_OUTPUT"
+        echo "Latest MC version: ${LATEST:-none}"
+
+  build:
+    name: Build (${{ matrix.entry.mc }})
+    needs: setup
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ${{ fromJson(needs.setup.outputs.matrix) }}
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ matrix.entry.sha }}
+
+    - name: Read metadata
+      id: meta
+      env:
+        EXPECTED_MC: ${{ matrix.entry.mc }}
+      shell: python
+      run: |
+        import os, re, sys, tomllib
+
+        def fail(msg):
+            print(f"::error::{msg}")
+            sys.exit(1)
+
+        props = {}
+        with open("gradle.properties", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith(("#", "!")) and "=" in line:
+                    k, v = line.split("=", 1)
+                    props[k.strip()] = v.strip()
+
+        with open("gradle/libs.versions.toml", "rb") as f:
+            versions = tomllib.load(f)["versions"]
+
+        mc = versions["minecraft"]
+        if mc != os.environ["EXPECTED_MC"]:
+            fail(f"Branch is for MC {mc}, but was requested as {os.environ['EXPECTED_MC']}")
+
+        mod_version = props["modVersion"]
+        version_type = props.get("versionType", "")
+        meta = {
+            "MOD_VERSION": mod_version,
+            "JAVA_VERSION": props["javaVersion"],
+            "MC_VERSION": mc,
+            "MC_VERSION_RANGE": versions.get("minecraft-range", mc),
+            "VERSION_TYPE": version_type or "release",
+            "VERSION_SUFFIX": f"-{version_type}" if version_type else "",
+            "TAG": f"{mod_version}-{mc}",
+        }
+
+        with open("CHANGELOG.md", encoding="utf-8") as f:
+            heading = next((l for l in f if l.startswith("## ")), "")
+        if not re.match(rf"^## \[?v?{re.escape(mod_version)}\]?(\s|$)", heading):
+            print(f"::warning::Top changelog entry '{heading.strip()}' does not match modVersion {mod_version}")
+
+        os.makedirs("out", exist_ok=True)
+        with open("out/meta.env", "w") as f, open(os.environ["GITHUB_OUTPUT"], "a") as out:
+            for k, v in meta.items():
+                f.write(f"{k}={v}\n")
+                out.write(f"{k.lower()}={v}\n")
+        print(meta)
+
+    - name: Check tag is free
+      if: needs.setup.outputs.github == 'true'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        TAG: ${{ steps.meta.outputs.tag }}
+      run: |
+        if gh api "repos/$REPO/git/ref/tags/$TAG" > /dev/null 2>&1; then
+          echo "::error::Tag $TAG already exists, bump modVersion or delete the tag (or exclude the github target)"
+          exit 1
+        fi
+
+    - name: Prepare release texts
+      env:
+        DEFAULT_DEPS_FABRIC: |
+          yacl(required)
+          fabric-language-kotlin(required)
+          fabric-api(required)
+          modmenu(recommended)
+        DEFAULT_DEPS_NEOFORGE: |
+          yacl(required)
+          kotlin-for-forge(required)
+      run: |
+        awk '/^## /{if(found)exit; found=1} found{print}' CHANGELOG.md > out/changelog.md
+
+        for p in fabric neoforge; do
+          f=".github/release/deps-$p.txt"
+          if [ -f "$f" ]; then
+            cp "$f" "out/deps-$p.txt"
+          else
+            var="DEFAULT_DEPS_${p^^}"
+            printf '%s' "${!var}" > "out/deps-$p.txt"
+          fi
+        done
+
+        if [ -f .github/release/footer.md ]; then
+          cp .github/release/footer.md out/footer.md
+        else
+          cat > out/footer.md <<'EOF'
+        ## Dependencies
+
+        **All Loaders:**
+        - [YACL](https://modrinth.com/mod/yacl)
+
+        **Fabric:**
+        - [Fabric API](https://modrinth.com/mod/fabric-api)
+        - [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)
+        - *Strongly recommended*: [Modmenu](https://modrinth.com/mod/modmenu)
+
+        **NeoForge:**
+        - [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge)
+
+        *Included in current version*
+        - [FilloaxLib](https://modrinth.com/mod/filloaxlib)
+
+        *Included in Cydonia build*
+        - [Apibalego](https://github.com/filloax/apibalego)
+
+        > Cydonia build is the one for the streamed run, has features
+        > unsafe for normal play such as sending data to the API
+        > backend on death / logbook update. **Not recommended for**
+        > **players!**
+        EOF
+        fi
+
+    - name: Set up JDK
+      uses: actions/setup-java@v4
+      with:
+        java-version: ${{ steps.meta.outputs.java_version }}
+        distribution: 'temurin'
+
+    - name: Make Gradle Wrapper Executable
+      run: chmod +x ./gradlew
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@417ae3ccd767c252f5661f1ace9f835f9654f2b5
+
+    - name: Build with Gradle
+      run: ./gradlew build
+      env:
+        GRADLE_OPTS: "-Djava.net.preferIPv4Stack=true"
+
+    # Copied out before the cydonia build, which overwrites build/libs
+    - name: Collect jars
+      run: |
+        for m in base fabric neoforge; do
+          mkdir -p "out/$m"
+          cp $m/build/libs/*.jar "out/$m/"
+        done
+
+    - name: Build with Gradle (Cydonia mode)
+      if: needs.setup.outputs.github == 'true' && (needs.setup.outputs.fabric == 'true' || needs.setup.outputs.neoforge == 'true')
+      env:
+        GRADLE_OPTS: "-Djava.net.preferIPv4Stack=true"
+        LOADERS: ${{ needs.setup.outputs.fabric == 'true' && 'fabric' || '' }} ${{ needs.setup.outputs.neoforge == 'true' && 'neoforge' || '' }}
+      run: |
+        TASKS=""
+        for l in $LOADERS; do TASKS="$TASKS $l:build"; done
+        # shellcheck disable=SC2086
+        ./gradlew $TASKS -PcydoniaMode=true
+        mkdir -p out/cydonia
+        for l in $LOADERS; do for f in "$l"/build/libs/*.jar; do
+          case "$f" in *-sources.jar|*-dev.jar|*-javadoc.jar) continue;; esac
+          cp "$f" "out/cydonia/$(basename "$f" .jar)-cydonia.jar"
+        done; done
+        ls out/cydonia
+
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: release-${{ matrix.entry.mc }}
+        path: out/
+
+  release-github:
+    name: Release GitHub (${{ matrix.entry.mc }})
+    needs: [setup, build]
+    if: always() && needs.setup.outputs.github == 'true' && (needs.setup.outputs.base == 'true' || needs.setup.outputs.fabric == 'true' || needs.setup.outputs.neoforge == 'true')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ${{ fromJson(needs.setup.outputs.matrix) }}
+
+    steps:
+    - name: Download build artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: release-${{ matrix.entry.mc }}
+
+    - name: Read metadata
+      id: meta
+      run: |
+        cat meta.env >> "$GITHUB_OUTPUT"
+        { cat changelog.md; echo; cat footer.md; } > body.md
+
+    - name: Select release files
+      id: files
+      env:
+        BASE: ${{ needs.setup.outputs.base }}
+        FABRIC: ${{ needs.setup.outputs.fabric }}
+        NEOFORGE: ${{ needs.setup.outputs.neoforge }}
+      run: |
+        {
+          echo "list<<FILES_EOF"
+          [ "$BASE" = "true" ] && echo "base/*.jar"
+          [ "$FABRIC" = "true" ] && echo "fabric/*.jar"
+          [ "$NEOFORGE" = "true" ] && echo "neoforge/*.jar"
+          [ -d cydonia ] && echo "cydonia/*.jar"
+          echo "FILES_EOF"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Publish (GitHub)
+      uses: softprops/action-gh-release@v2
+      id: publish_github
+      with:
+        name: Expeditionary Hardcore ${{ steps.meta.outputs.MOD_VERSION }} - ${{ steps.meta.outputs.MC_VERSION }}
+        body_path: body.md
+        token: ${{ secrets.GITHUB_TOKEN }}
+        make_latest: ${{ matrix.entry.mc == needs.setup.outputs.latest_mc }}
+        tag_name: ${{ steps.meta.outputs.TAG }}
+        target_commitish: ${{ matrix.entry.sha }}
+        files: ${{ steps.files.outputs.list }}
+
+    - name: Trigger Jitpack build
+      if: steps.publish_github.outcome == 'success' && needs.setup.outputs.base == 'true'
+      env:
+        TAG: ${{ steps.meta.outputs.TAG }}
+      run: |
+        sleep 10s && curl --max-time 0 -L \
+          "https://jitpack.io/com/github/${{ github.repository }}/expeditionary-hardcore-base/$TAG/expeditionary-hardcore-base-$TAG.pom"
+
+  release-platform:
+    name: Publish ${{ matrix.platform }} (${{ matrix.entry.mc }})
+    needs: [setup, build]
+    if: always() && (needs.setup.outputs.curseforge == 'true' || needs.setup.outputs.modrinth == 'true') && needs.setup.outputs.platforms != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ${{ fromJson(needs.setup.outputs.matrix) }}
+        platform: ${{ fromJson(needs.setup.outputs.platforms) }}
+
+    steps:
+    - name: Download build artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: release-${{ matrix.entry.mc }}
+
+    - name: Read metadata
+      id: meta
+      run: |
+        cat meta.env >> "$GITHUB_OUTPUT"
+        {
+          echo "deps<<DEPS_EOF"
+          cat "deps-${{ matrix.platform }}.txt"
+          echo
+          echo "DEPS_EOF"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Publish
+      uses: Kir-Antipov/mc-publish@v3.3
+      with:
+        curseforge-token: ${{ needs.setup.outputs.curseforge == 'true' && env.CURSEFORGE_ID != '' && secrets.TOKEN_CURSEFORGE || '' }}
+        curseforge-id: ${{ env.CURSEFORGE_ID }}
+        modrinth-token: ${{ needs.setup.outputs.modrinth == 'true' && env.MODRINTH_ID != '' && secrets.TOKEN_MODRINTH || '' }}
+        modrinth-id: ${{ env.MODRINTH_ID }}
+        name: Expeditionary Hardcore ${{ steps.meta.outputs.MOD_VERSION }}${{ steps.meta.outputs.VERSION_SUFFIX }} - ${{ steps.meta.outputs.MC_VERSION }} ${{ matrix.platform == 'fabric' && 'Fabric' || 'Neoforge' }}
+        version: "${{ steps.meta.outputs.TAG }}${{ steps.meta.outputs.VERSION_SUFFIX }}-${{ matrix.platform }}"
+        version-type: ${{ steps.meta.outputs.VERSION_TYPE }}
+        files: |
+          ${{ matrix.platform }}/!(*-@(dev|sources|javadoc)).jar
+          ${{ matrix.platform }}/*-@(dev|sources|javadoc).jar
+        game-versions: ${{ steps.meta.outputs.MC_VERSION_RANGE }}
+        dependencies: ${{ steps.meta.outputs.deps }}
+        java: ${{ steps.meta.outputs.JAVA_VERSION }}
+        loaders: ${{ matrix.platform }}
+        changelog-file: changelog.md
