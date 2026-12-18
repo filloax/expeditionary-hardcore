@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Fix min respawn distance (both related settings) not working properly
+- Add `removeItemsPercent` config for the no drop items setting
+- Rename `dropItemsOnDeath` config to `deleteItemsOnDeath` (inverted, both in value and in what behavior is default), old configs get automatically migrated
+
 ## 1.1.0
 
 *Yet Another Revelations Minor Delay*
