@@ -35,7 +35,6 @@ fun ServerPlayer.getAllExpeditionLives() = PlayerLifeData.getAllLives(this)
 fun ServerPlayer.syncExpeditionLife() {
     val life = getExpeditionLifeOrNull()
     val isLastLife = isLastExpeditionLife()
-    // TODO max lives
     sendPacket(ClientboundLifeSyncPacket(life, isLastLife = isLastLife))
 }
 

@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.network.Filterable
 import net.minecraft.world.clock.ClockTimeMarkers
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.GameType
 import net.minecraft.world.item.component.WrittenBookContent
 import java.util.*
 import kotlin.math.ceil
@@ -97,6 +98,24 @@ object LifeHandler {
         }
 
         return getAllExpeditionLives().size >= maxLives
+    }
+
+    @JvmStatic
+    fun onPlayerRespawn(player: ServerPlayer, keepAllPlayerData: Boolean) {
+        // Setting to spectate needs to be handled server-side
+        if (ExpeditionMode.enabled && !keepAllPlayerData && player.isLastExpeditionLife()) {
+            endExpedition(player)
+            return
+        }
+
+        newLife(player, player.blockPosition())
+    }
+
+    private fun endExpedition(player: ServerPlayer) {
+        ExpeditionaryHardcore.LOGGER.info("Player {} has no lives left, setting to spectator", player)
+
+        player.setGameMode(GameType.SPECTATOR)
+        player.refreshExpeditionData()
     }
 
     fun playerInit(player: ServerPlayer) {
