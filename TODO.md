@@ -8,6 +8,7 @@
 - [x] 26.4 update
 - [x] Lost logbook name not localised (as it is the book title)
 - [x] Config to set time to day on respawn
+- [ ] port/check to 26.4.1
 
 ### low prio
 
