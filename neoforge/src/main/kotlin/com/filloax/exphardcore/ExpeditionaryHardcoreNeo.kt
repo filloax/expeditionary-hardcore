@@ -6,6 +6,7 @@ import com.filloax.exphardcore.client.model.PlayerModelOverrides
 import com.filloax.exphardcore.expedition.ExpeditionGameRules
 import com.filloax.exphardcore.item.ExpeditionaryHardcoreDataComponents
 import com.filloax.exphardcore.item.ExpeditionaryHardcoreItems
+import com.filloax.exphardcore.item.VanillaLoot
 import com.filloax.exphardcore.character.PlayerModelDefinitions
 import com.filloax.exphardcore.character.quirk.LifeQuirkDefinitions
 import com.filloax.exphardcore.effect.ExpeditionaryHardcoreMobEffects
@@ -25,6 +26,7 @@ import net.neoforged.fml.common.Mod
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent
+import net.neoforged.neoforge.event.LootTableLoadEvent
 import net.neoforged.neoforge.registries.RegisterEvent
 import thedarkcolour.kotlinforforge.neoforge.forge.FORGE_BUS
 import thedarkcolour.kotlinforforge.neoforge.forge.MOD_BUS
@@ -67,8 +69,17 @@ object ExpeditionaryHardcoreNeo : ExpeditionaryHardcore() {
             when (ev.tabKey) {
                 CreativeModeTabs.TOOLS_AND_UTILITIES -> {
                     addAfter(Items.WRITABLE_BOOK, ExpeditionaryHardcoreItems.EXPEDITIONERS_LOGBOOK)
+                    ExpeditionaryHardcoreItems.DISCS_ORDERED.reversed().forEach {
+                        addAfter(Items.MUSIC_DISC_BOUNCE, it)
+                    }
                 }
             }
+        }
+    }
+
+    override fun registerLootModifications() {
+        FORGE_BUS.addListener<LootTableLoadEvent> { ev ->
+            VanillaLoot.extraPool(ev.key)?.let { ev.table.addPool(it.build()) }
         }
     }
 

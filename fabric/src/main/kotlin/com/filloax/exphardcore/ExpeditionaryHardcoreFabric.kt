@@ -3,6 +3,7 @@ package com.filloax.exphardcore
 import com.filloax.exphardcore.client.model.PlayerModelOverrides
 import com.filloax.exphardcore.item.ExpeditionaryHardcoreDataComponents
 import com.filloax.exphardcore.item.ExpeditionaryHardcoreItems
+import com.filloax.exphardcore.item.VanillaLoot
 import com.filloax.exphardcore.character.PlayerModelDefinitions
 import com.filloax.exphardcore.character.quirk.LifeQuirkDefinitions
 import com.filloax.exphardcore.effect.ExpeditionaryHardcoreMobEffects
@@ -10,6 +11,7 @@ import com.filloax.exphardcore.expedition.ExpeditionGameRules
 import com.filloax.exphardcore.sound.ExpeditionaryHardcoreSounds
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.BuiltInRegistries
@@ -41,7 +43,17 @@ object ExpeditionaryHardcoreFabric : ModInitializer, ExpeditionaryHardcore() {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
             .register {
                 it.insertAfter(Items.WRITABLE_BOOK, ExpeditionaryHardcoreItems.EXPEDITIONERS_LOGBOOK)
+                ExpeditionaryHardcoreItems.DISCS_ORDERED.reversed().forEach { disc ->
+                    it.insertAfter(Items.MUSIC_DISC_BOUNCE, disc)
+                }
             }
+    }
+
+    override fun registerLootModifications() {
+        LootTableEvents.MODIFY.register { key, builder, source, _ ->
+            if (!source.isBuiltin) return@register
+            VanillaLoot.extraPool(key)?.let { builder.withPool(it) }
+        }
     }
 
     override fun registerResourceListeners() {

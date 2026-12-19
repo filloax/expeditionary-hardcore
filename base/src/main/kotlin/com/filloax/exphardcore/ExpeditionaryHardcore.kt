@@ -53,6 +53,7 @@ abstract class ExpeditionaryHardcore {
 
         initItemGroups()
         registerResourceListeners()
+        registerLootModifications()
 
         if (cydoniaMode) LOGGER.info("Cydonia mode enabled")
 
@@ -73,6 +74,7 @@ abstract class ExpeditionaryHardcore {
 
     abstract fun initItemGroups()
     abstract fun registerResourceListeners()
+    abstract fun registerLootModifications()
     // called at mod construction on client dist, not from initClient: on neoforge the
     // reload listener event can fire before client setup does
     abstract fun registerClientResourceListeners()

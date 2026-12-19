@@ -118,6 +118,8 @@
   "yacl3.config.exphardcore:config.removeItemsPercent.desc": "Percentuale di oggetti rimossi se Elimina oggetti alla morte=true",
   "yacl3.config.exphardcore:config.setDayOnRespawn": "Imposta giorno al respawn",
   "yacl3.config.exphardcore:config.setDayOnRespawn.desc": "Imposta giorno al respawn con nuovo personaggio (solo SSP / se unico nel server)",
+  "yacl3.config.exphardcore:config.addMusicDiscsToLoot": "Dischi musicali in strutture",
+  "yacl3.config.exphardcore:config.addMusicDiscsToLoot.desc": "Aggiungi dischi musicali a strutture",
   "yacl3.config.exphardcore:config.enableCustomHeartsIcon": "Abilita icona cuori personalizzata",
   "yacl3.config.exphardcore:config.enableCustomHeartsIcon.desc": "Usa un icona cuori diversa (richiede resource pack, non fornito al momento)",
   "yacl3.config.exphardcore:config.replaceDeathScreenRespawnText": "Sostituisci testo respawn",

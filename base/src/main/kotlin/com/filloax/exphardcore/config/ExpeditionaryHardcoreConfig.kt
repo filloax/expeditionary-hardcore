@@ -77,6 +77,11 @@ class ExpeditionaryHardcoreConfig {
     @TickBox
     var replaceDeathScreenRespawnText = true
 
+    @SerialEntry(comment = "Add music discs to vanilla structure loot")
+    @AutoGen(category = MAIN)
+    @TickBox
+    var addMusicDiscsToLoot = true
+
     //#endregion
 
     //#region Respawn
