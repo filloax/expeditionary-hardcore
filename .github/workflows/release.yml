@@ -13,7 +13,7 @@
 name: Release
 
 env:
-  CURSEFORGE_ID: "1752909"
+  CURSEFORGE_ID: "1802834"
   MODRINTH_ID: "8uiyKEyO"
   REF_PREFIX: "dev/"
   ALL_TARGETS: "github curseforge modrinth"
