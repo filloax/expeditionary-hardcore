@@ -64,7 +64,7 @@ public class DeathScreenMixin {
         if (!DeathScreenHelpers.shouldDisableSpectate() || exitToTitleButton == null) return;
 
         Button spectateButton = exitButtons.removeFirst();
-        spectateButton.visible = false;
+        spectateButton.setVisible(false);
         spectateButton.active = false;
         exitToTitleButton.setY(spectateButton.getY());
     }
