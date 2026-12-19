@@ -50,7 +50,7 @@ class ExpeditionaryHardcoreConfig {
     @SerialEntry(comment = "Percentage of items to remove if deleteItemsOnDeath=true")
     @AutoGen(category = MAIN)
     @IntField
-    var removeItemsPercent: Int = 33
+    var removeItemsPercent: Int = 67
 
 //    @SerialEntry(comment = "Replace some items with trash if deleteItemsOnDeath=true (metal->nugget, etc.)")
 //    @AutoGen(category = MAIN)
