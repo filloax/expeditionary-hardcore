@@ -1,7 +1,6 @@
 package com.filloax.exphardcore.expedition
 
 import com.filloax.exphardcore.network.ClientboundExpeditionSyncPacket
-import com.filloax.fxlib.api.EventUtil
 import com.filloax.fxlib.api.networking.sendPacket
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
@@ -35,10 +34,10 @@ class ExpeditionMode(
     object Callbacks {
         fun onServerStarting(server: MinecraftServer) {
             initInstance(server)
-            // Re-assert the Hard lock for expedition worlds on every load.
-            EventUtil.runWhenServerStarted {
-                instance.applyDifficultyLock()
-            }
+        }
+
+        fun onServerStarted(server: MinecraftServer) {
+            instance.applyDifficultyLock()
         }
     }
 

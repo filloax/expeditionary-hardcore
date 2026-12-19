@@ -1,5 +1,6 @@
 package com.filloax.exphardcore
 
+import com.filloax.exphardcore.character.LifeAmountApibalego
 import com.filloax.exphardcore.character.PlayerModelResolver
 import com.filloax.exphardcore.character.quirk.LifeQuirksResolver
 import com.filloax.exphardcore.client.QuirkGfx
@@ -41,6 +42,7 @@ abstract class ExpeditionaryHardcore {
         PlayerModelResolver.init()
         LifeQuirksResolver.init()
         ApibalegoEventEntryHandler.init()
+        if (modCompat.isApibalegoLoaded) LifeAmountApibalego.init()
 
         initRegistries()
 

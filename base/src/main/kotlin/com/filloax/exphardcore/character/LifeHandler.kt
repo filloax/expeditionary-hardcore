@@ -23,8 +23,8 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.network.Filterable
 import net.minecraft.world.clock.ClockTimeMarkers
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.level.GameType
 import net.minecraft.world.item.component.WrittenBookContent
+import net.minecraft.world.level.GameType
 import java.util.*
 import kotlin.math.ceil
 
@@ -91,8 +91,13 @@ object LifeHandler {
     }
 
     fun ServerPlayer.isLastExpeditionLife(): Boolean {
-        // TODO apibalego integration and override
-        val maxLives = exphardcoreConfig.maxLives
+        if (ExpeditionaryHardcore.modCompat.isApibalegoLoaded && LifeAmountApibalego.overrideIsLastLife != null)
+            return LifeAmountApibalego.overrideIsLastLife!!
+
+        val maxLives = if (ExpeditionaryHardcore.modCompat.isApibalegoLoaded)
+                LifeAmountApibalego.overrideMaxLives ?: exphardcoreConfig.maxLives
+            else
+                exphardcoreConfig.maxLives
         if (maxLives <= 0) {
             return false
         }
