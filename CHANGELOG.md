@@ -7,7 +7,7 @@
   - \[cydonia] Removes spectate world on game over
   - No, the default in the mod is not the amount of lives on the twitch series
 - \[non-cydonia mode only] add music discs from the run!
-  * Currently only "Sono Ancora Qui" by vongola
+  * Currently only "Sono Ancora Viva" by vongola
   * Can be found where 13 and cat can be found (disable via `addMusicDiscsToLoot`)
 
 
