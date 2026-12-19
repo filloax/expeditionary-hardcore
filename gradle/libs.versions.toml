@@ -2,9 +2,9 @@
     java = "25"
 
 # General dependencies
-    minecraft-range = "26.4"
+    minecraft-range = "[26.4,)"
     minecraft-range-fabric = ">=26.4"
-    minecraft = "26.4"
+    minecraft = "26.4.1"
     # Get versions from https://projects.neoforged.net/neoforged/neoform
     neoform = "26.4-1" # vanilla neoforge configuration
 
