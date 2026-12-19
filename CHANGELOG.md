@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- fix items dropped default, was meant to be "keep 33%" not "remove 33%"
+
 ## 1.2.0
 
 - Add max lives setting, after finishing em its game over
