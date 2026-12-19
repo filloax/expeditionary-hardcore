@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+- Add max lives setting, after finishing em its game over
+  - Can be overridden via APIBalego
+  - \[cydonia] Removes spectate world on game over
+  - No, the default in the mod is not the amount of lives on the twitch series
+- \[non-cydonia mode only] add music discs from the run!
+  * Currently only "Sono Ancora Qui" by vongola
+  * Can be found where 13 and cat can be found (disable via `addMusicDiscsToLoot`)
+
+
 ## 1.1.1
 
 - Fix min respawn distance (both related settings) not working properly
