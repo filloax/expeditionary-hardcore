@@ -197,8 +197,9 @@ jobs:
             versions = tomllib.load(f)["versions"]
 
         mc = versions["minecraft"]
-        if mc != os.environ["EXPECTED_MC"]:
-            fail(f"Branch is for MC {mc}, but was requested as {os.environ['EXPECTED_MC']}")
+        expected_mc = os.environ["EXPECTED_MC"]
+        if mc != expected_mc and not mc.startswith(expected_mc + "."):
+            fail(f"Branch is for MC {mc}, but was requested as {expected_mc}")
 
         mod_version = props["modVersion"]
         version_type = props.get("versionType", "")
