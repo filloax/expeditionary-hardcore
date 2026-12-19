@@ -4,6 +4,7 @@
 #   "release[fabric]: 26.3"               -> only those loaders/jars (base, fabric, neoforge)
 #   "release(modrinth)[neoforge]: 26.3"   -> both
 #   "release: 26.4@some-branch"           -> build an arbitrary ref as MC 26.4
+#   "release: 26.3~2 26.4"                -> 26.3 changelog includes the top 2 entries (for skipped vers)
 # or: gh workflow run release.yml --ref release -f versions="26.3 26.4" [-f targets=github] [-f loaders=fabric]
 #
 # Optional per-branch stuff (in the released branch, not here):
@@ -26,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       versions:
-        description: "MC versions, space/comma separated. 'X' = dev/X, 'X@ref' = any ref (branch, commit, etc)"
+        description: "MC versions, space/comma separated. 'X' = dev/X, 'X@ref' = any ref (branch, commit, etc), 'X~N' = include top N changelog entries"
         required: true
         type: string
       targets:
@@ -111,7 +112,12 @@ jobs:
 
         entries = []
         for spec in (s for s in re.split(r"[\s,]+", versions_raw) if s):
-            mc, _, ref = spec.partition("@")
+            m = re.match(r"^([^~@]+)(?:~(\d+))?(?:@(.+))?$", spec)
+            if not m:
+                fail(f"Bad version spec '{spec}' (expected 'MC[~N][@ref]')")
+            mc, changelogs, ref = m.group(1), int(m.group(2) or 1), m.group(3)
+            if changelogs < 1:
+                fail(f"Changelog count for {mc} must be at least 1")
             ref = ref or os.environ["REF_PREFIX"] + mc
             if any(e["mc"] == mc for e in entries):
                 fail(f"Version {mc} requested twice")
@@ -121,7 +127,7 @@ jobs:
             )
             if check.returncode != 0:
                 fail(f"Ref '{ref}' (for {mc}) not found")
-            entries.append({"mc": mc, "ref": ref, "sha": check.stdout.strip()})
+            entries.append({"mc": mc, "ref": ref, "sha": check.stdout.strip(), "changelogs": changelogs})
         if not entries:
             fail("No versions given")
 
@@ -135,7 +141,8 @@ jobs:
 
         print("Targets:", " ".join(targets), "| Loaders:", " ".join(loaders))
         for e in entries:
-            print(f"  {e['mc']}: {e['ref']} @ {e['sha'][:10]}")
+            extra = f" (last {e['changelogs']} changelog entries)" if e["changelogs"] > 1 else ""
+            print(f"  {e['mc']}: {e['ref']} @ {e['sha'][:10]}{extra}")
 
     # Highest MC among all dev branches, so releasing an older version later
     # does not mark it as latest on GitHub
@@ -231,6 +238,7 @@ jobs:
 
     - name: Prepare release texts
       env:
+        CHANGELOGS: ${{ matrix.entry.changelogs }}
         DEFAULT_DEPS_FABRIC: |
           yacl(required)
           fabric-language-kotlin(required)
@@ -240,7 +248,11 @@ jobs:
           yacl(required)
           kotlin-for-forge(required)
       run: |
-        awk '/^## /{if(found)exit; found=1} found{print}' CHANGELOG.md > out/changelog.md
+        awk -v n="$CHANGELOGS" '/^## /{if(++c>n)exit} c{print}' CHANGELOG.md > out/changelog.md
+        FOUND=$(grep -c '^## ' out/changelog.md || true)
+        if [ "$FOUND" -lt "$CHANGELOGS" ]; then
+          echo "::warning::Requested $CHANGELOGS changelog entries, CHANGELOG.md only has $FOUND"
+        fi
 
         for p in fabric neoforge; do
           f=".github/release/deps-$p.txt"
