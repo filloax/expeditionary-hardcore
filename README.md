@@ -39,6 +39,9 @@ Character skins:
 - PunPunk
 - quowokka
 
+Music discs:
+- vongola
+
 ## Requirements and compatibility
 
 Mod available for Fabric and Neoforge.

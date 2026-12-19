@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "exphardcore:item/discs_base",
+    "layer1": "exphardcore:item/music_discs/disc_sono_ancora_viva"
+  }
+}

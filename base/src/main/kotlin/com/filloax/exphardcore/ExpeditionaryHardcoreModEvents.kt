@@ -29,6 +29,9 @@ abstract class ExpeditionaryHardcoreModEvents {
         onServerStarting { server ->
             ExpeditionMode.Callbacks.onServerStarting(server)
         }
+        onServerStarted { server ->
+            ExpeditionMode.Callbacks.onServerStarted(server)
+        }
         onRegisterCommands { dispatcher, ctx, selection ->
             MainCommand.register(dispatcher, ctx, selection)
         }
@@ -53,6 +56,7 @@ abstract class ExpeditionaryHardcoreModEvents {
     }
 
     abstract fun onServerStarting(event: ServerEvent)
+    abstract fun onServerStarted(event: ServerEvent)
     abstract fun onServerStopping(event: ServerEvent)
     abstract fun onServerLevelLoad(event: (MinecraftServer, ServerLevel) -> Unit)
     abstract fun onStartServerTick(event: ServerEvent)

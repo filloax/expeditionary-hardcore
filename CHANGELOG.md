@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.2.1
+
+- fix items dropped default, was meant to be "keep 33%" not "remove 33%"
+
+## 1.2.0
+
+- Add max lives setting, after finishing em its game over
+  - Can be overridden via APIBalego
+  - \[cydonia] Removes spectate world on game over
+  - No, the default in the mod is not the amount of lives on the twitch series
+- \[non-cydonia mode only] add music discs from the run!
+  * Currently only "Sono Ancora Viva" by vongola
+  * Can be found where 13 and cat can be found (disable via `addMusicDiscsToLoot`)
+
+
+## 1.1.1
+
+- Fix min respawn distance (both related settings) not working properly
+- Add `removeItemsPercent` config for the no drop items setting
+- Rename `dropItemsOnDeath` config to `deleteItemsOnDeath` (inverted, both in value and in what behavior is default), old configs get automatically migrated
+
 ## 1.1.0
 
 *Yet Another Revelations Minor Delay*

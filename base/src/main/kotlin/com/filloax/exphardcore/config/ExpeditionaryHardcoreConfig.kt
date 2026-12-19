@@ -12,6 +12,11 @@ class ExpeditionaryHardcoreConfig {
     @SerialEntry(comment = "Config format version, do not change")
     var configVersion = CONFIG_VERSION
 
+    @SerialEntry(comment = "Max number of lives, after which game over. 0=infinite")
+    @AutoGen(category = MAIN)
+    @IntField
+    var maxLives = 15
+
     @SerialEntry(comment = "Allow players to change their character name after creation")
     @AutoGen(category = MAIN)
     @TickBox
@@ -37,10 +42,20 @@ class ExpeditionaryHardcoreConfig {
     @TickBox
     var resetEnderChest = true
 
-    @SerialEntry(comment = "Drop player items on death as normal (false=delete everything except book)")
+    @SerialEntry(comment = "Delete the amount of items specified in removeItemsPercent on death, except the logbook (false=drop as normal)")
     @AutoGen(category = MAIN)
     @TickBox
-    var dropItemsOnDeath = true
+    var deleteItemsOnDeath = true
+
+    @SerialEntry(comment = "Percentage of items to remove if deleteItemsOnDeath=true")
+    @AutoGen(category = MAIN)
+    @IntField
+    var removeItemsPercent: Int = 67
+
+//    @SerialEntry(comment = "Replace some items with trash if deleteItemsOnDeath=true (metal->nugget, etc.)")
+//    @AutoGen(category = MAIN)
+//    @TickBox
+//    var removeItemsReplaceTrash = true
 
     @SerialEntry(comment = "Set time to day on respawn with new character (only SSP/if only player in server)")
     @AutoGen(category = MAIN)
@@ -61,6 +76,11 @@ class ExpeditionaryHardcoreConfig {
     @AutoGen(category = MAIN)
     @TickBox
     var replaceDeathScreenRespawnText = true
+
+    @SerialEntry(comment = "Add music discs to vanilla structure loot")
+    @AutoGen(category = MAIN)
+    @TickBox
+    var addMusicDiscsToLoot = true
 
     //#endregion
 
@@ -134,8 +154,8 @@ class ExpeditionaryHardcoreConfig {
     //#endregion
 
     companion object {
-        // Bump when changing the file layout (shouldn't happen unless we change config library again)
-        const val CONFIG_VERSION = 1
+        // Bump when changing the file layout, adding a step in ConfigMigrations.main
+        const val CONFIG_VERSION = 2
         private const val MAIN = "main"
         private const val RESPAWN = "respawn"
         private const val MULTIPLAYER = "multiplayer"

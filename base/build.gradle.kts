@@ -75,6 +75,8 @@ sourceSets.main.get().resources.srcDir(project(":base").file("src/generated/reso
 // Extra resources only packaged in Cydonia mode
 if (cydoniaMode) {
 	sourceSets.main.get().resources.srcDir(project(":base").file("src/cydonia/resources"))
+} else {
+	sourceSets.main.get().resources.srcDir(project(":base").file("src/standard/resources"))
 }
 
 configurations {

@@ -1,7 +1,7 @@
 package com.filloax.exphardcore.item
 
 import com.filloax.exphardcore.character.getExpeditionLifeOrNull
-import com.filloax.exphardcore.client.clientPlayerLifeData
+import com.filloax.exphardcore.client.clientPlayerData
 import com.filloax.exphardcore.item.ExpeditionaryHardcoreDataComponents.LOGBOOK_OWNER
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
@@ -58,14 +58,14 @@ data class LogbookOwner(val lifeId: UUID, val characterName: String) : TooltipPr
                 val currentLife = if (player is ServerPlayer)
                     player.getExpeditionLifeOrNull()
                 else
-                    clientPlayerLifeData
+                    clientPlayerData?.lifeData
                 return currentLife?.didCreation != true
             }
 
             val currentLifeId = if (player is ServerPlayer)
                 player.getExpeditionLifeOrNull()?.id
             else
-                clientPlayerLifeData?.id
+                clientPlayerData?.lifeData?.id
 
             return currentLifeId == owner.lifeId
         }

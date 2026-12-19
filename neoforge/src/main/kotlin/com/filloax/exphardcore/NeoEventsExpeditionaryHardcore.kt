@@ -13,6 +13,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent
 import net.neoforged.neoforge.event.RegisterCommandsEvent
 import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent
 import net.neoforged.neoforge.event.level.LevelEvent
+import net.neoforged.neoforge.event.server.ServerStartedEvent
 import net.neoforged.neoforge.event.server.ServerStartingEvent
 import net.neoforged.neoforge.event.server.ServerStoppingEvent
 import net.neoforged.neoforge.event.tick.PlayerTickEvent
@@ -22,6 +23,10 @@ import thedarkcolour.kotlinforforge.neoforge.forge.FORGE_BUS
 class NeoEventsExpeditionaryHardcore : ExpeditionaryHardcoreModEvents() {
     override fun onServerStarting(event: ServerEvent) {
         FORGE_BUS.addListener<ServerStartingEvent> { event(it.server) }
+    }
+
+    override fun onServerStarted(event: ServerEvent) {
+        FORGE_BUS.addListener<ServerStartedEvent> { event(it.server) }
     }
 
     override fun onServerStopping(event: ServerEvent) {

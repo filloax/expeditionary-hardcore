@@ -5,19 +5,22 @@ import com.filloax.exphardcore.character.PlayerModelDefinition
 import com.filloax.exphardcore.character.PlayerModelDefinitions
 import com.filloax.exphardcore.character.quirk.*
 import com.filloax.exphardcore.item.ExpeditionaryHardcoreItems
+import com.filloax.exphardcore.item.ExpeditionaryHardcoreJukeboxSongs
 import com.filloax.exphardcore.utils.id
-import com.filloax.fxlib.api.json.IdentifierSerializer
 import com.filloax.fxlib.api.json.saveStable
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider
 import net.minecraft.client.data.models.model.*
 import net.minecraft.client.renderer.item.ClientItem
+import net.minecraft.client.resources.model.sprite.Material
 import net.minecraft.core.Holder
+import net.minecraft.core.HolderLookup
+import net.minecraft.core.RegistrySetBuilder
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.CachedOutput
 import net.minecraft.data.DataProvider
@@ -30,18 +33,36 @@ import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.ai.attributes.Attribute
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.item.Item
+import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
-import kotlin.Double
-import kotlin.Int
 
 class ExpeditionaryHardcoreDataGenerator : DataGeneratorEntrypoint {
     override fun onInitializeDataGenerator(fabricDataGenerator: FabricDataGenerator) {
         val pack = fabricDataGenerator.createPack()
 
-        pack.addProvider(::ItemModelProvider)
+        // Exclude some content from Cydonia version
+        // Is unstable API so double check in later vers
+        val standardOutput = FabricPackOutput(
+            fabricDataGenerator.modContainer,
+            Path.of(System.getProperty(STANDARD_OUTPUT_DIR_PROPERTY)
+                ?: throw IllegalStateException("Needs system property $STANDARD_OUTPUT_DIR_PROPERTY")),
+            fabricDataGenerator.isStrictValidationEnabled,
+        )
+
+        pack.addProvider { output: FabricPackOutput -> ItemModelProvider(output, extraItems = false) }
+        pack.addProvider { _: FabricPackOutput -> ItemModelProvider(standardOutput, extraItems = true) }
         pack.addProvider(::PlayerModelDefinitionProvider)
         pack.addProvider(::LootTableTagProvider)
         pack.addProvider(::LifeQuirkDefinitionProvider)
+        pack.addProvider { _, registries -> JukeboxSongProvider(standardOutput, registries) }
+    }
+
+    override fun buildRegistry(registryBuilder: RegistrySetBuilder) {
+        registryBuilder.add(Registries.JUKEBOX_SONG, ExpeditionaryHardcoreJukeboxSongs::bootstrap)
+    }
+
+    companion object {
+        const val STANDARD_OUTPUT_DIR_PROPERTY = "exphardcore.datagen.standard-output-dir"
     }
 }
 
@@ -213,7 +234,7 @@ class LifeQuirkDefinitionProvider(output: FabricPackOutput) : DataProvider {
 }
 
 
-class ItemModelProvider(output: FabricPackOutput) : DataProvider {
+class ItemModelProvider(output: FabricPackOutput, private val extraItems: Boolean) : DataProvider {
     private val modelPathProvider = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models")
     private val itemPathProvider = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "items")
 
@@ -221,10 +242,19 @@ class ItemModelProvider(output: FabricPackOutput) : DataProvider {
         val models = mutableMapOf<Identifier, ModelInstance>()
         val items = mutableMapOf<Item, ClientItem>()
 
-        ExpeditionaryHardcoreItems.all.values.forEach { item ->
-            val modelId = item.makeFlatModel { id, model -> models[id] = model }
-            items[item] = ClientItem(ItemModelUtils.plainModel(modelId), ClientItem.Properties.DEFAULT)
-        }
+        ExpeditionaryHardcoreItems.all
+            .filterValues { item -> isExtraItem(item) == extraItems }
+            .forEach { (key, item) ->
+                val modelId = when (item) {
+                    in ExpeditionaryHardcoreItems.DISCS_ORDERED -> item.makeLayeredModel(
+                        Material(id("item/discs_base")),
+                        Material(id("item/music_discs/${key.path}")),
+                    ) { id, model -> models[id] = model }
+                    else ->
+                        item.makeFlatModel { id, model -> models[id] = model }
+                }
+                items[item] = ClientItem(ItemModelUtils.plainModel(modelId), ClientItem.Properties.DEFAULT)
+            }
 
         return CompletableFuture.allOf(
             DataProvider.saveAll(cache, { model: ModelInstance -> model.get() }, modelPathProvider::json, models),
@@ -238,7 +268,26 @@ class ItemModelProvider(output: FabricPackOutput) : DataProvider {
         output,
     )
 
-    override fun getName() = "Expeditionary Hardcore Item Models"
+    private fun Item.makeLayeredModel(layer0: Material, layer1: Material, output: (Identifier, ModelInstance) -> Unit) = ModelTemplates.TWO_LAYERED_ITEM.create(
+        ModelLocationUtils.getModelLocation(this),
+        TextureMapping.layered(layer0, layer1),
+        output,
+    )
+
+    private fun isExtraItem(item: Item) = item in ExpeditionaryHardcoreItems.DISCS_ORDERED
+
+    override fun getName() = "Expeditionary Hardcore Item Models" + if (extraItems) " (Discs)" else ""
+}
+
+class JukeboxSongProvider(
+    output: FabricPackOutput,
+    registries: CompletableFuture<HolderLookup.Provider>,
+) : FabricDynamicRegistryProvider(output, registries) {
+    override fun configure(registries: HolderLookup.Provider, entries: Entries) {
+        entries.addAll(registries.lookupOrThrow(Registries.JUKEBOX_SONG))
+    }
+
+    override fun getName() = "Expeditionary Hardcore Jukebox Songs"
 }
 
 // Manually build tag as loot tables are not present during datagen

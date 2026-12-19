@@ -1,5 +1,6 @@
 package com.filloax.exphardcore
 
+import com.filloax.exphardcore.character.LifeAmountApibalego
 import com.filloax.exphardcore.character.PlayerModelResolver
 import com.filloax.exphardcore.character.quirk.LifeQuirksResolver
 import com.filloax.exphardcore.client.QuirkGfx
@@ -27,6 +28,9 @@ abstract class ExpeditionaryHardcore {
 
         @JvmField
         val cydoniaMode: Boolean = loadPropertiesFile("cydonia.properties")["cydoniaMode"]!!.toBoolean()
+
+        @JvmField
+        val isDatagen: Boolean = System.getProperty("fabric-api.datagen") != null
     }
 
     fun initialize() {
@@ -38,6 +42,7 @@ abstract class ExpeditionaryHardcore {
         PlayerModelResolver.init()
         LifeQuirksResolver.init()
         ApibalegoEventEntryHandler.init()
+        if (modCompat.isApibalegoLoaded) LifeAmountApibalego.init()
 
         initRegistries()
 
@@ -48,6 +53,7 @@ abstract class ExpeditionaryHardcore {
 
         initItemGroups()
         registerResourceListeners()
+        registerLootModifications()
 
         if (cydoniaMode) LOGGER.info("Cydonia mode enabled")
 
@@ -68,6 +74,7 @@ abstract class ExpeditionaryHardcore {
 
     abstract fun initItemGroups()
     abstract fun registerResourceListeners()
+    abstract fun registerLootModifications()
     // called at mod construction on client dist, not from initClient: on neoforge the
     // reload listener event can fire before client setup does
     abstract fun registerClientResourceListeners()

@@ -223,13 +223,15 @@ class RespawnPositionProviderTest {
     }
 
     @Test
-    fun `zero range always returns center`() {
+    fun `zero range always returns point at min radius`() {
         val level = mockLevel()
-        val player = mockPlayer()
-        val provider = RespawnPositionProvider(level, player, config(radiusMin = 500, radiusMax = 500))
-        val result = provider.getRespawnPosition()
+        repeat(20) { i ->
+            val player = mockPlayer(livesCount = i)
+            val provider = RespawnPositionProvider(level, player, config(radiusMin = 500, radiusMax = 500))
+            val dist = sqrt(provider.getRespawnPosition()!!.distSqr(worldOrigin))
 
-        assertEquals(worldOrigin, result)
+            assertTrue(dist in 498.0..500.0, "distance $dist")
+        }
     }
 
     @Test
@@ -283,8 +285,8 @@ class RespawnPositionProviderTest {
                 level, player,
                 config(radiusMin = 200, radiusMax = 1200, distribution = RespawnDistribution.MIDPOINT_MORE_LIKELY, distributionMidpoint = 700)
             )
-            val result = provider.getRespawnPosition()!!
-            assertTrue(result.distSqr(worldOrigin) <= 1000.0 * 1000.0)
+            val dist = sqrt(provider.getRespawnPosition()!!.distSqr(worldOrigin))
+            assertTrue(dist in 198.0..1200.0, "distance $dist")
         }
     }
 

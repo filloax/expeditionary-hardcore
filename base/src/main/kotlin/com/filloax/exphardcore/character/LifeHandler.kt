@@ -11,6 +11,7 @@ import com.filloax.exphardcore.item.*
 import com.filloax.exphardcore.network.ClientboundLifeSyncPacket
 import com.filloax.exphardcore.network.ClientboundRespawnedNewLifePacket
 import com.filloax.exphardcore.network.DATA_PLAYER_MODEL
+import com.filloax.exphardcore.utils.randomFor
 import com.filloax.fxlib.api.networking.sendPacket
 import com.filloax.fxlib.api.networking.setTrackedData
 import net.minecraft.ChatFormatting
@@ -23,7 +24,9 @@ import net.minecraft.server.network.Filterable
 import net.minecraft.world.clock.ClockTimeMarkers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.WrittenBookContent
+import net.minecraft.world.level.GameType
 import java.util.*
+import kotlin.math.ceil
 
 object LifeHandler {
     @JvmStatic
@@ -87,6 +90,55 @@ object LifeHandler {
         ApibalegoInfoSender.onSaveCharacter(this, currentLife)
     }
 
+    fun ServerPlayer.isLastExpeditionLife(): Boolean {
+        if (ExpeditionaryHardcore.modCompat.isApibalegoLoaded && LifeAmountApibalego.overrideIsLastLife != null)
+            return LifeAmountApibalego.overrideIsLastLife!!
+
+        val maxLives = if (ExpeditionaryHardcore.modCompat.isApibalegoLoaded)
+                LifeAmountApibalego.overrideMaxLives ?: exphardcoreConfig.maxLives
+            else
+                exphardcoreConfig.maxLives
+        if (maxLives <= 0) {
+            return false
+        }
+
+        return getAllExpeditionLives().size >= maxLives
+    }
+
+    @JvmStatic
+    fun onPlayerRespawn(player: ServerPlayer, keepAllPlayerData: Boolean) {
+        // Setting to spectate needs to be handled server-side
+        if (ExpeditionMode.enabled && !keepAllPlayerData && player.isLastExpeditionLife()) {
+            endExpedition(player)
+            return
+        }
+
+        newLife(player, player.blockPosition())
+    }
+
+    private fun endExpedition(player: ServerPlayer) {
+        ExpeditionaryHardcore.LOGGER.info("Player {} has no lives left, setting to spectator", player)
+
+        player.setGameMode(GameType.SPECTATOR)
+        player.refreshExpeditionData()
+    }
+
+    fun playerInit(player: ServerPlayer) {
+        ExpeditionMode.instance.syncToClient(player)
+        if (!ExpeditionMode.enabled) return
+
+        if (player.getAllExpeditionLives().isEmpty()) {
+            if (tryMigrateSingleplayerLives(player)) {
+                player.refreshExpeditionData()
+            } else {
+                ExpeditionaryHardcore.LOGGER.info("Player {} joined with no lives, initialize", player)
+                newLife(player, player.blockPosition())
+            }
+        } else {
+            player.refreshExpeditionData()
+        }
+    }
+
     @JvmStatic
     fun onPlayerDeath(player: ServerPlayer) {
         recordDeathPoint(player)
@@ -117,19 +169,22 @@ object LifeHandler {
         }
     }
 
-    private fun clearItemsBeforeDeathDrop(player: ServerPlayer) {
-        if (exphardcoreConfig.dropItemsOnDeath) return
+    internal fun clearItemsBeforeDeathDrop(player: ServerPlayer) {
+        if (!exphardcoreConfig.deleteItemsOnDeath) return
 
         val inventory = player.inventory
-        for (slot in 0 until inventory.containerSize) {
+        val fullSlots = (0 until inventory.containerSize).filter { slot ->
             val stack = inventory.getItem(slot)
-            if (
-                !stack.`is`(ExpeditionaryHardcoreItems.EXPEDITIONERS_LOGBOOK)
+            !stack.isEmpty
+                && !stack.`is`(ExpeditionaryHardcoreItems.EXPEDITIONERS_LOGBOOK)
                 && !stack.`is`(ExpeditionaryHardcoreItems.SIGNED_EXPEDITIONERS_LOGBOOK)
-            ) {
-                inventory.removeItemNoUpdate(slot)
-            }
         }
+
+        val lastLife = player.getExpeditionLife()
+        val random = randomFor(lastLife.id, 25)
+
+        val amountToRemove = ceil(fullSlots.size * exphardcoreConfig.removeItemsPercent.coerceIn(0, 100) / 100f).toInt()
+        fullSlots.shuffled(random).take(amountToRemove).forEach(inventory::removeItemNoUpdate)
     }
 
     private fun trySetDay(player: ServerPlayer) {
@@ -144,22 +199,6 @@ object LifeHandler {
             server.overworld().dimensionType().defaultClock().ifPresent { clock ->
                 server.clockManager().moveToTimeMarker(clock, ClockTimeMarkers.DAY)
             }
-        }
-    }
-
-    fun playerInit(player: ServerPlayer) {
-        ExpeditionMode.instance.syncToClient(player)
-        if (!ExpeditionMode.enabled) return
-
-        if (player.getAllExpeditionLives().isEmpty()) {
-            if (tryMigrateSingleplayerLives(player)) {
-                player.refreshExpeditionData()
-            } else {
-                ExpeditionaryHardcore.LOGGER.info("Player {} joined with no lives, initialize", player)
-                newLife(player, player.blockPosition())
-            }
-        } else {
-            player.refreshExpeditionData()
         }
     }
 
@@ -278,6 +317,6 @@ fun ServerPlayer.applyExpeditionState() {
 
 fun ServerPlayer.clearExpeditionData() {
     customName = null
-    sendPacket(ClientboundLifeSyncPacket(null))
+    sendPacket(ClientboundLifeSyncPacket(null, isLastLife = false))
     setTrackedData(DATA_PLAYER_MODEL, Optional.empty<Identifier>(), includeSelf = true)
 }

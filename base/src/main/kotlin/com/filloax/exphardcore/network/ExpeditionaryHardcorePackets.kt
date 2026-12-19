@@ -5,7 +5,8 @@ import com.filloax.exphardcore.character.CharacterCreationData
 import com.filloax.exphardcore.character.LifeHandler.createExpeditionCharacter
 import com.filloax.exphardcore.character.PlayerLifeData
 import com.filloax.exphardcore.client.clientExpeditionMode
-import com.filloax.exphardcore.client.clientPlayerLifeData
+import com.filloax.exphardcore.client.ClientPlayerData
+import com.filloax.exphardcore.client.clientPlayerData
 import com.filloax.exphardcore.client.compat.DistantHorizonsCompat
 import com.filloax.exphardcore.utils.id
 import com.filloax.fxlib.api.FxLibServices
@@ -83,11 +84,13 @@ private object ServerPacketHandlers {
 
 class ClientboundLifeSyncPacket(
     val lifeData: PlayerLifeData?,
+    val isLastLife: Boolean,
 ) : CustomPacketPayload {
     companion object {
         val CODEC: RStreamCodec<ClientboundLifeSyncPacket> = StreamCodec.composite(
             ByteBufCodecs.optional(PlayerLifeData.serializer().streamCodec()), ClientboundLifeSyncPacket::lifeData.optional(),
-        ) { lifeData -> ClientboundLifeSyncPacket(lifeData.getOrNull()) }
+            ByteBufCodecs.BOOL, ClientboundLifeSyncPacket::isLastLife,
+        ) { lifeData, isLastLife -> ClientboundLifeSyncPacket(lifeData.getOrNull(), isLastLife) }
 
         val TYPE = CustomPacketPayload.Type<ClientboundLifeSyncPacket>(ExpeditionaryHardcorePackets.Types.LIFE_SYNC)
         val ENTRY = TypeAndCodec(TYPE, CODEC)
@@ -113,7 +116,7 @@ class ClientboundExpeditionSyncPacket(
 
 private object ClientPacketHandlers {
     fun handleLifeSync(packet: ClientboundLifeSyncPacket, context: ToClientContext) {
-        clientPlayerLifeData = packet.lifeData
+        clientPlayerData = packet.lifeData?.let { ClientPlayerData(it, packet.isLastLife) }
     }
 
     fun handleExpeditionSync(packet: ClientboundExpeditionSyncPacket, context: ToClientContext) {

@@ -3,7 +3,7 @@ package com.filloax.exphardcore.item
 import com.filloax.exphardcore.character.PlayerLifeData
 import com.filloax.exphardcore.character.getExpeditionLifeOrNull
 import com.filloax.exphardcore.client.CharacterCreationScreen
-import com.filloax.exphardcore.client.clientPlayerLifeData
+import com.filloax.exphardcore.client.clientPlayerData
 import net.minecraft.client.Minecraft
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.network.chat.Component
@@ -30,8 +30,8 @@ class ExpeditionersLogbookItem(properties: Properties) : WritableBookItem(proper
 
     override fun isFoil(stack: ItemStack): Boolean {
         val owner = stack.get(ExpeditionaryHardcoreDataComponents.LOGBOOK_OWNER)
-            ?: return clientPlayerLifeData?.didCreation != true
-        return clientPlayerLifeData?.id == owner.lifeId
+            ?: return clientPlayerData?.lifeData?.didCreation != true
+        return clientPlayerData?.lifeData?.id == owner.lifeId
     }
 
     // Likely to be removed when MC changes how tooltips are done again
@@ -58,7 +58,7 @@ class ExpeditionersLogbookItem(properties: Properties) : WritableBookItem(proper
                 return super.use(level, player, hand)
             }
         } else if (player is LocalPlayer) {
-            if (shouldOpen(clientPlayerLifeData)) {
+            if (shouldOpen(clientPlayerData?.lifeData)) {
                 player.awardStat(Stats.ITEM_USED.get(this))
                 val minecraft = Minecraft.getInstance()
                 val currentScreen = minecraft.gui.screen()

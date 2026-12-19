@@ -19,6 +19,8 @@ import net.minecraft.server.level.ServerPlayer
 class FabricEventsExpeditionaryHardcore : ExpeditionaryHardcoreModEvents() {
     override fun onServerStarting(event: ServerEvent) = ServerLifecycleEvents.SERVER_STARTING.register(event)
 
+    override fun onServerStarted(event: ServerEvent) = ServerLifecycleEvents.SERVER_STARTED.register(event)
+
     override fun onServerStopping(event: ServerEvent) = ServerLifecycleEvents.SERVER_STOPPING.register(event)
 
     override fun onServerLevelLoad(event: (MinecraftServer, ServerLevel) -> Unit) = ServerLevelEvents.LOAD.register(event)

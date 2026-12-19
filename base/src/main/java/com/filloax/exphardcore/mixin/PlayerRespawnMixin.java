@@ -25,6 +25,6 @@ public abstract class PlayerRespawnMixin {
     ) {
         ExpeditionaryHardcore.LOGGER.debug("Player respawned {} at {}", player, player.blockPosition());
 
-        LifeHandler.newLife(player, player.blockPosition());
+        LifeHandler.onPlayerRespawn(player, keepAllPlayerData);
     }
 }

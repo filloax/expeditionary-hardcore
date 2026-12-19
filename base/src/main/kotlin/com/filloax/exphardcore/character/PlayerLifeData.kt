@@ -2,6 +2,7 @@ package com.filloax.exphardcore.character
 
 import com.filloax.exphardcore.ExpeditionaryHardcore
 import com.filloax.exphardcore.PERSISTENT_DATA_PLAYER_LIVES
+import com.filloax.exphardcore.character.LifeHandler.isLastExpeditionLife
 import com.filloax.exphardcore.character.quirk.LifeQuirkClientInfo
 import com.filloax.exphardcore.network.ClientboundLifeSyncPacket
 import com.filloax.fxlib.api.codec.codec
@@ -10,6 +11,7 @@ import com.filloax.fxlib.api.json.UUIDSerializer
 import com.filloax.fxlib.api.networking.sendPacket
 import com.filloax.fxlib.api.savedata.FxSavedData
 import com.filloax.exphardcore.utils.id
+import com.filloax.exphardcore.utils.randomFor
 import com.filloax.fxlib.api.json.IdentifierSerializer
 import com.filloax.fxlib.api.json.IntToBooleanSerializer
 import com.mojang.serialization.Codec
@@ -32,7 +34,8 @@ fun ServerPlayer.getAllExpeditionLives() = PlayerLifeData.getAllLives(this)
 // Call whenever PlayerLifeData changes server-side, so the client never has to ask on demand
 fun ServerPlayer.syncExpeditionLife() {
     val life = getExpeditionLifeOrNull()
-    sendPacket(ClientboundLifeSyncPacket(life))
+    val isLastLife = isLastExpeditionLife()
+    sendPacket(ClientboundLifeSyncPacket(life, isLastLife = isLastLife))
 }
 
 /**
@@ -80,9 +83,6 @@ data class PlayerLifeData(
     fun random(salt: Long = 0): Random = randomFor(id, salt)
 
     companion object {
-        fun randomFor(id: UUID, salt: Long = 0): Random =
-            Random(id.mostSignificantBits xor id.leastSignificantBits xor salt)
-
         fun getCurrentForPlayer(player: ServerPlayer): PlayerLifeData {
             val data = ServerAllPlayersLifeData.get(player.level().server)
             val allLives = data.playerData.getOrPut(player.uuid) { mutableListOf() }
