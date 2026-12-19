@@ -12,7 +12,7 @@
 #   .github/release/deps-fabric.txt    mc-publish dependencies for fabric
 #   .github/release/deps-neoforge.txt  mc-publish dependencies for neoforge
 name: Release
-
+run-name: ${{ inputs.run_name || (inputs.versions && format('Release {0}{1}{2}', inputs.versions, inputs.targets && format(' ({0})', inputs.targets) || '', inputs.loaders && format(' [{0}]', inputs.loaders) || '')) || github.event.head_commit.message }}
 env:
   CURSEFORGE_ID: "1802834"
   MODRINTH_ID: "8uiyKEyO"
